@@ -206,13 +206,14 @@ proc ::optable::makeReportWin {args} {
 
     ttk::button $w.b.mergeGames -textvar ::tr(MergeGames) -command ::optable::mergeGames
     ttk::button $w.b.analyzeAI -text "Analizza con AI" -command ::optable::analyzeWithAI
+    ttk::button $w.b.analyzeLLM -text "🧠 Commento LLM" -command ::optable::analyzeWithLLM
     ttk::button $w.b.help -textvar ::tr(Help) -command {helpWindow Reports Opening}
     ttk::button $w.b.close -textvar ::tr(Close) -command "focus .; destroy $w"
     pack $w.b -side bottom -fill x
     pack $w.scroll -side left -fill both -expand yes
     pack $w.b.close $w.b.update -side right -padx 1 -pady 2
       pack $w.b.previewHTML -side left -padx 1 -pady 2
-    pack $w.b.opts $w.b.lexclude $w.b.exclude $w.b.mergeGames $w.b.analyzeAI -side left -padx 1 -pady 2
+    pack $w.b.opts $w.b.lexclude $w.b.exclude $w.b.mergeGames $w.b.analyzeAI $w.b.analyzeLLM -side left -padx 1 -pady 2
     ::optable::ConfigMenus
     ::createToplevelFinalize $w
   }
@@ -1770,6 +1771,144 @@ proc ::optable::analyzeWithAIGame {} {
   # Mostra risultato
   tk_messageBox -title "Scid: Analisi Completata" -type ok -icon info \
       -message "Analisi partita completata!\n\nRisultati salvati in:\n${tmpPgn}.analysis.txt\n\nPuoi importare i commenti manualmente."
+}
+
+# analyzeWithLLM:
+#   Analizza la posizione con Stockfish + genera commento LLM
+#   Supporta Qwen (default), Xortron (opzionale)
+#
+proc ::optable::analyzeWithLLM {} {
+  # Verifica ambiente Python
+  set pyenv "/home/aintel/scid-ai-env/bin/python"
+  set bridge "/home/aintel/scidCommunity-dgx/ai_bridge/scid_ai_bridge.py"
+  
+  if {![file exists $pyenv] || ![file exists $bridge]} {
+    tk_messageBox -title "Scid: LLM Error" -type ok -icon warning \
+        -message "AI Bridge non configurato correttamente.\n\nInstalla con:\n$pyenv -m pip install -r requirements.txt"
+    return
+  }
+  
+  # Chiedi quale modello usare
+  set model_choice [tk_dialog .llmModel "Seleziona Modello LLM" \
+      "Scegli il modello per l'analisi:\n\nQwen 7B = Veloce (consigliato)\nXortron = Qualità superiore (lento, 24GB)" \
+      "" 0 "Qwen 7B (Veloce)" "Xortron Q8 (Qualità)" "Annulla"]
+  
+  if {$model_choice == 2} { return }
+  
+  set model_keys {"qwen7b" "xortron"}
+  set selected_model [lindex $model_keys $model_choice]
+  
+  busyCursor .
+  
+  # Ottieni FEN posizione corrente
+  set fen [sc_pos fen]
+  
+  # Mostra messaggio di attesa
+  if {$selected_model == "xortron"} {
+    set wait_msg "Caricamento Xortron (24GB)...\nPuò richiedere 3-5 minuti al primo avvio."
+  } else {
+    set wait_msg "Caricamento modello LLM...\nAttendere 30-60 secondi."
+  }
+  
+  set waitWin .waitLLM
+  if {[winfo exists $waitWin]} { destroy $waitWin }
+  toplevel $waitWin
+  wm title $waitWin "Caricamento..."
+  wm geometry $waitWin 400x100
+  ttk::label $waitWin.msg -text $wait_msg -justify center
+  pack $waitWin.msg -padx 20 -pady 20
+  update
+  
+  # Esegui analisi con commento LLM
+  set cmd [list $pyenv $bridge commentary $fen 20 $selected_model]
+  set result ""
+  set err ""
+  
+  if {[catch {exec {*}$cmd 2>@1} result]} {
+    set err $result
+  }
+  
+  # Chiudi finestra attesa
+  if {[winfo exists $waitWin]} { destroy $waitWin }
+  
+  unbusyCursor .
+  
+  if {$err != ""} {
+    tk_messageBox -title "Scid: Errore LLM" -type ok -icon warning \
+        -message "Errore durante l'analisi LLM:\n$err\n\nVerifica che:\n1. llama.cpp sia compilato\n2. Modello Qwen GGUF sia disponibile"
+    return
+  }
+  
+  # Mostra risultato in finestra
+  set w .llmAnalysis
+  if {[winfo exists $w]} { destroy $w }
+  toplevel $w
+  
+  # Titolo in base al modello
+  if {$selected_model == "xortron"} {
+    wm title $w "Scid: Analisi LLM - Xortron Q8 (24GB)"
+    set model_icon "🧠⚡"
+  } else {
+    wm title $w "Scid: Analisi LLM - Qwen 7B"
+    set model_icon "🧠"
+  }
+  wm geometry $w 700x600
+  
+  # Frame principale
+  ttk::frame $w.f
+  pack $w.f -fill both -expand yes -padx 15 -pady 15
+  
+  # Header
+  ttk::frame $w.f.header
+  pack $w.f.header -fill x -pady 5
+  
+  ttk::label $w.f.header.icon -text $model_icon -font {Arial 24}
+  pack $w.f.header.icon -side left -padx 5
+  
+  ttk::label $w.f.header.title -text "Analisi con Commento LLM" -font font_Bold
+  pack $w.f.header.title -side left -padx 5
+  
+  ttk::separator $w.f.sep1
+  pack $w.f.sep1 -fill x -pady 10
+  
+  # Area testo
+  frame $w.f.textarea
+  pack $w.f.textarea -fill both -expand yes
+  
+  text $w.f.textarea.text -wrap word -yscrollcommand "$w.f.textarea.scroll set" \
+      -font {Courier 10} -background white
+  ttk::scrollbar $w.f.textarea.scroll -command "$w.f.textarea.text yview"
+  pack $w.f.textarea.scroll -side right -fill y
+  pack $w.f.textarea.text -side left -fill both -expand yes
+  
+  # Inserisci risultato
+  $w.f.textarea.text insert end $result
+  $w.f.textarea.text configure -state disabled
+  
+  # Separator
+  ttk::separator $w.f.sep2
+  pack $w.f.sep2 -fill x -pady 10
+  
+  # Bottoni
+  ttk::frame $w.f.buttons
+  pack $w.f.buttons -fill x -pady 5
+  
+  ttk::button $w.f.buttons.copy -text "📋 Copia" \
+      -command "clipboard clear; clipboard append [list $result]; tk_messageBox -title {Scid} -message {Analisi copiata} -type ok -icon info"
+  pack $w.f.buttons.copy -side left -padx 5
+  
+  ttk::button $w.f.buttons.close -text "Chiudi" -command "destroy $w"
+  pack $w.f.buttons.close -side right -padx 5
+  
+  # Centra finestra
+  wm withdraw $w
+  update idletasks
+  set x [expr {([winfo screenwidth $w] - 700) / 2}]
+  set y [expr {([winfo screenheight $w] - 600) / 2}]
+  wm geometry $w +$x+$y
+  wm deiconify $w
+  
+  raise $w
 }
 
 # end of optable.tcl

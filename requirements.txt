@@ -1,0 +1,18 @@
+# Requirements for Scid Community AI Bridge
+# Python 3.10+ required
+
+# Core AI/ML
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Chess analysis
+chess>=1.9.0
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Optional: For LLM integration (future)
+# transformers>=4.30.0
+# llama-cpp-python>=0.1.0

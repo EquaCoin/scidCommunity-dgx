@@ -27,6 +27,13 @@ import chess
 import chess.pgn
 import chess.engine
 
+# Importa LLM commentary se disponibile
+try:
+    from llm_commentary import LLMCommentaryGenerator, generate_llm_commentary
+    LLM_AVAILABLE = True
+except ImportError:
+    LLM_AVAILABLE = False
+
 
 class ScidAIBridge:
     """
@@ -752,10 +759,11 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description="Scid-AI Bridge")
-    parser.add_argument("command", choices=["analyze", "fen", "test", "scid"],
-                       help="Comando: analyze (PGN), fen (FEN), test, scid (formato per Scid)")
+    parser.add_argument("command", choices=["analyze", "fen", "test", "scid", "commentary", "models"],
+                       help="Comando: analyze (PGN), fen (FEN), test, scid, commentary, models")
     parser.add_argument("arg1", nargs="?", help="File PGN o FEN")
     parser.add_argument("arg2", nargs="?", help="Output file o depth")
+    parser.add_argument("arg3", nargs="?", help="Modello LLM (qwen7b, qwen3b, xortron, auto)")
     
     args = parser.parse_args()
     
@@ -791,6 +799,103 @@ def main():
         bridge.close()
         
         print(f"✓ Analisi salvata in: {output_file}")
+        
+    elif args.command == "commentary":
+        # Genera commento LLM con analisi completa
+        if not args.arg1:
+            print("Errore: Specifica la FEN", file=sys.stderr)
+            sys.exit(1)
+        
+        fen = args.arg1
+        depth = int(args.arg2) if args.arg2 else 20  # LLM usa profondità minore
+        
+        # Determina quale modello usare
+        model_key = args.arg3 if args.arg3 else "auto"
+        
+        print("═" * 60)
+        print("         🧠 ANALISI AI + COMMENTO LLM")
+        print("═" * 60)
+        print()
+        
+        # Analisi Stockfish
+        print("📊 Analisi Stockfish in corso...")
+        bridge = ScidAIBridge()
+        result = bridge.analyze_position(fen, depth=depth)
+        features = analyze_position_features(fen)
+        bridge.close()
+        
+        # Stampa analisi tecnica
+        print(format_analysis_for_scid(result, features))
+        print()
+        
+        # Genera commento LLM
+        print("📝 Generazione commento LLM...")
+        if LLM_AVAILABLE:
+            from llm_commentary import LLMCommentaryGenerator
+            models = LLMCommentaryGenerator.list_available_models()
+            
+            # Usa modello specificato o default
+            if model_key == "auto":
+                # Trova il primo disponibile (preferisci qwen7b)
+                for key in ["qwen7b", "qwen3b", "xortron"]:
+                    if key in models and models[key].get("path"):
+                        model_key = key
+                        break
+            
+            if model_key in models and models[model_key].get("path"):
+                model_info = models[model_key]
+                print(f"   Modello: {model_info['name']} ({model_info.get('actual_size_gb', '?')} GB)")
+                print()
+                
+                generator = LLMCommentaryGenerator(model_key=model_key)
+                commentary = generator.generate_commentary(result)
+                
+                print("─" * 60)
+                print(f"  💬 COMMENTO DEL MAESTRO (Generato da {model_info['name']}):")
+                print("─" * 60)
+                print(f"  {commentary}")
+                print("─" * 60)
+            else:
+                print(f"⚠️ Modello '{model_key}' non disponibile")
+                print("   Modelli disponibili:")
+                for key, info in models.items():
+                    status = "✅" if info.get("path") else "❌"
+                    print(f"     {status} {key}: {info['name']} ({info.get('status', info.get('actual_size_gb', 'N/A'))})")
+        else:
+            print("⚠️ Modulo LLM non disponibile")
+        
+        print()
+        
+    elif args.command == "models":
+        # Lista modelli disponibili
+        print("═" * 60)
+        print("         📦 MODELLI LLM DISPONIBILI")
+        print("═" * 60)
+        print()
+        
+        if LLM_AVAILABLE:
+            from llm_commentary import LLMCommentaryGenerator
+            models = LLMCommentaryGenerator.list_available_models()
+            
+            print("Modelli configurati:")
+            print()
+            for key, info in models.items():
+                if info.get("path"):
+                    print(f"  ✅ {key}: {info['name']}")
+                    print(f"     Dimensione: {info.get('actual_size_gb', '?')} GB")
+                    print(f"     Velocità: {info['speed']}")
+                    print(f"     Qualità: {info['quality']}")
+                    print(f"     Percorso: {info['path']}")
+                else:
+                    print(f"  ❌ {key}: {info['name']} - Non installato")
+                    print(f"     Dimensione attesa: {info['size']}")
+                print()
+            
+            print("Uso:")
+            print("  python3 scid_ai_bridge.py commentary <FEN> [depth] [modello]")
+            print("  Esempio: python3 scid_ai_bridge.py commentary \"rnbq...\" 20 xortron")
+        else:
+            print("⚠️ Modulo LLM non disponibile")
         
     elif args.command in ["fen", "scid"]:
         if not args.arg1:
