@@ -1,0 +1,183 @@
+{
+  "comment_templates": {
+    "kings_gambit": {
+      "intro": "Il Gambetto di Re è un'apertura romantica e aggressiva. Dopo 1.e4 e5 2.f4!, il Bianco sacrifica un pedone per ottenere un centro potente e aperture di linee per l'attacco.",
+      "accepted": {
+        "move": "2...exf4",
+        "comment": "Il Gambetto accettato è la risposta più combattiva. Il Nero prende il pedone ma deve difendersi da pericoli tattici sul lato di Re.",
+        "key_ideas": [
+          "Controllo del centro con d4",
+          "Sviluppo rapido di Cavallo e Alfiere",
+          "Attacco alla colonna f e diagonale a2-g8",
+          "Attenzione alla mossa...g5 che indebolisce il Re"
+        ]
+      },
+      "falkbeer": {
+        "move": "2...d5",
+        "comment": "Il Controgambetto Falkbeer è la risposta più solida. Il Nero contra-attacca nel centro anziché prendere il pedone.",
+        "key_ideas": [
+          "Contra-attacco immediato nel centro",
+          "Evita complicazioni tattiche",
+          "Ricorda il principio: il miglior modo di rispondere a un gambetto è un controgambetto!"
+        ]
+      },
+      "historical": "Molti grandi maestri del XIX secolo (Anderssen, Morphy, Spielmann) erano esperti di questo gambetto. Bobby Fischer analizzò a fondo il 'Gambetto accettato' pubblicando un articolo famoso.",
+      "modern_usage": "Ai massimi livelli è raro, ma rimane pericoloso in partite blitz e nel gioco amatoriale. Magnus Carlsen lo ha giocato occasionalmente per sorprendere gli avversari."
+    },
+    "evans_gambit": {
+      "intro": "Il Gambetto Evans è un'arma formidabile. Il Bianco sacrifica un pedone laterale per guadagnare tempo e ottenere la coppia alfieri.",
+      "accepted": {
+        "move": "4...Bxb4",
+        "comment": "Accettare il gambetto è rischioso. Il Bianco ottiene un attacco micidiale con c3 e d4, guadagnando tempi preziosi sull'Alfiere nero.",
+        "key_ideas": [
+          "c3! spinge l'Alfiere e apre il centro",
+          "d4 ottiene il centro ideale",
+          "Cavallo va in c3 con attacco doppio su e4 e d4",
+          "Lo sviluppo rapido compensa il pedone"
+        ]
+      },
+      "declined": {
+        "move": "4...Bb6",
+        "comment": "Il rifiuto è più prudente ma il Bianco mantiene un'iniziativa posizionale. L'Alfiere in b6 è meno attivo che in c5.",
+        "key_ideas": [
+          "Il Bianco ha spazio extra sulla colonna a",
+          "Possibile a4-a5 per disturbare il Nero",
+          "Il centro può essere aperto con d4"
+        ]
+      },
+      "famous_game": "La partita Evans-McDonnell (1825) rese popolare questo gambetto. Anche Garry Kasparov lo ha usato con successo contro Anand nel 1995!"
+    },
+    "queens_gambit": {
+      "intro": "Il Gambetto di Donna è il più rispettato di tutti. Non è un vero gambetto (il Bianco può sempre recuperare il pedone) ma offre vantaggi posizionali duraturi.",
+      "accepted": {
+        "move": "2...dxc4",
+        "comment": "Accettare significa concedere il centro al Bianco. Il Nero deve giocare con precisione per mantenere l'equilibrio.",
+        "key_ideas": [
+          "Il Bianco costruisce il centro con e3 e d5",
+          "L'Alfiere fianchettato in g2 pressiona su d5",
+          "Il Nero cerca controgiochi con...c5 o...e5",
+          "Struttura pedonale simmetrica ma il Bianco ha più spazio"
+        ]
+      },
+      "slav": {
+        "move": "2...c6",
+        "comment": "La Difesa Slava è solida e posizionale. Il Nero prepara...dxc4 mantenendo il pedone senza bloccare l'Alfiere campochiaro.",
+        "key_ideas": [
+          "Il Nero può prendere in c4 e mantenere il pedone",
+          "L'Alfiere può svilupparsi in f5 o g4",
+          "Struttura pedonale compatta ma passiva",
+          "Richiede pazienza e comprensione posizionale"
+        ]
+      },
+      "popularity": "Reso celebre dalla serie Netflix 'The Queen's Gambit' (2020), questo gambetto è giocato costantemente ai massimi livelli. Non è considerato un gambetto 'vero' perché il Bianco recupera facilmente il pedone."
+    },
+    "albin_counter": {
+      "intro": "Il Controgambetto Albin è una risposta aggressiva al Gambetto di Donna. Il Nero sacrifica un pedone per un rapido sviluppo e attacco.",
+      "main_line": {
+        "move": "3.dxe5 d4",
+        "comment": "Il Nero ottiene un pedone passato centrale pericoloso. Il Bianco deve giocare con precisione per non finire in svantaggio.",
+        "traps": [
+          "Attenzione a 4.e3?? Bb4+ 5.Bd2 dxe3! vince l'Alfiere",
+          "La forcella Cdb4-c2+ è una minaccia costante",
+          "Il pedone in d3 può diventare un pericolo mortale"
+        ]
+      },
+      "lasker": {
+        "move": "3.Nf3 e4 4.Nfd2",
+        "comment": "La linea Lasker è più solida. Il Bianco rinforza il centro e prepara e3.",
+        "key_ideas": [
+          "Blocca l'avanzata del pedone e4",
+          "Prepara di rottura con e3",
+          "Mantiene la struttura pedonale solida"
+        ]
+      },
+      "warning": "Questo controgambetto è pieno di trappole! Il Bianco deve conoscere le linee teoriche per evitare una sconfitta rapida."
+    },
+    "budapest_gambit": {
+      "intro": "Il Gambetto Budapest è una sorpresa letale. Dopo 1.d4 Nf6 2.c4 e5!? il Nero sacrifica un pedone per sviluppo e attacco immediato.",
+      "accepted": {
+        "move": "3.dxe5 Ng4",
+        "comment": "L'attacco al pedone e5 e alla casa f2 è micidiale. Il Bianco deve difendersi con precisione.",
+        "traps": [
+          "4.Nf3? Nc6 5.Bf4 Bb4+! vince il Cavallo in f3",
+          "4.Bf4? Nc6 5.Nf3 Bb4+! attacca Re e Cavallo",
+          "4.e4? Nxe5! il Cavallo è intoccabile per la forcella su f3"
+        ]
+      },
+      "fajarowicz": {
+        "move": "3.dxe5 Ne4",
+        "comment": "La variante Fajarowicz è meno violenta ma solida. Il Cavallo in e4 è forte e pressiona su c3 e d2.",
+        "key_ideas": [
+          "Il Cavallo in e4 è ben piazzato",
+          "Preparazione a...Nc6 e...Bb4+",
+          "Gioco attivo compensa il pedone"
+        ]
+      },
+      "fun_fact": "Il Gambetto Budapest deve il nome al torneo del 1916 tra Budapest e Vienna. I giocatori ungheresi lo usarono per sorprendere gli austriaci!"
+    },
+    "benko_gambit": {
+      "intro": "Il Gambetto Benko (o Volga) è moderno e solido. Dopo 1.d4 Nf6 2.c4 c5 3.d5 b5 il Nero sacrifica un pedone per pressione duratura sulla colonna a.",
+      "accepted": {
+        "move": "4.cxb5 a6",
+        "comment": "Il Nero ottiene un attacco semiaperto sulla colonna a e b, con l'Alfiere fianchettato in g7 che controlla la grande diagonale.",
+        "key_ideas": [
+          "Torri sulla colonna a e b contro il pedone a2",
+          "Alfiere in g7 domina la diagonale a1-h8",
+          "Cavalli saltano in c5 e b4 con forti salti",
+          "Il Bianco deve difendere il lato di Donna per tutta la partita"
+        ]
+      },
+      "popularity": "Amato da giocatori aggressivi come Fischer, Kasparov e Nakamura. Offre complicate posizioni tattiche dove il Nero ha obiettivi chiari."
+    },
+    "england_gambit": {
+      "intro": "Il Gambetto Englund è considerato dubbio ma trappoloso. 1.d4 e5?! cerca di imitare il Gambetto di Donna ma con colori invertiti.",
+      "main_line": {
+        "move": "2.dxe5 Nc6 3.Nf3 Qe7",
+        "comment": "Il Nero spera di recuperare il pedone e5 con...Nxe5, ma il Bianco ha molte risorse.",
+        "refutation": "4.Bf4! (o 4.Nc3!) protegge e5 e sviluppa. Il Nero ha speso troppi tempi per un pedone."
+      },
+      "warning": "Non giocare questo gambetto contro avversari preparati! È considerato perdente con il gioco corretto del Bianco."
+    },
+    "wilkes_barre": {
+      "intro": "Il Gambetto Wilkes-Barre (o Traxler) è l'arma nucleare delle difese all'italiana! Dopo 4.Ng5 Bc5!! il Nero ignora il pericolo su f7.",
+      "main_line": {
+        "move": "5.Nxf7 Bxf2+",
+        "comment": "Il Nero sacrifica un Alfiere per un attacco letale sul Re bianco. Questa posizione è estremamente tattica!",
+        "traps": [
+          "6.Kxf2?? Nxe4+! forcella Re e Regina",
+          "6.Ke2?? Nd4+! forcella Re e Cavallo",
+          "6.Kf1? Qe7! con minacce multiple"
+        ]
+      },
+      "defense": {
+        "move": "5.Bxf7+",
+        "comment": "La difesa con 5.Bxf7+ è più sicura. Dopo 5...Ke7 6.Bd5 il Bianco si difende e mantiene il vantaggio.",
+        "note": "Anche così, il Nero ha gioco attivo e non è facile per il Bianco sfruttare il materiale extra."
+      },
+      "warning": "Estremamente pericoloso per entrambi i colori! Conoscere le linee teoriche è essenziale."
+    },
+    "latvian_gambit": {
+      "intro": "Il Gambetto Lettone è aggressivo ma rischioso. Dopo 1.e4 e5 2.Nf3 f5?! il Nero indebolisce gravemente il proprio Re.",
+      "accepted": {
+        "move": "3.exf5 e4",
+        "comment": "Il Nero cerca di sfruttare l'avanzata del pedone e4 e la diagonale a7-g1 aperta.",
+        "key_ideas": [
+          "L'attacco...d6 e...g5 tenta di mantenere il pedone",
+          "L'Alfiere in c8 diventa molto forte",
+          "Il Re nero è permanentemente esposto"
+        ]
+      },
+      "refutation": "3.Nxe5! è la refutazione. Dopo 3...Qf6 4.d4 d6 5.Nc4 fxe4 6.Nc3! il Bianco ha vantaggio chiaro."
+    }
+  },
+  "general_advice": {
+    "playing_white": "Come Bianco, accetta i gambetti solo se sai difenderti dall'attacco. Molti gambetti offrono complicazioni tattiche dove il Nero ha più esperienza.",
+    "playing_black": "Come Nero, gioca gambetti solo se ami il gioco tattico e sei preparato sulle linee teoriche. Non tutti i gambetti sono sani a livello professionale.",
+    "study_tips": [
+      "Studia le partite dei grandi maestri che hanno giocato questi gambetti",
+      "Analizza le posizioni con il motore, ma cerca di capire le idee strategiche",
+      "Pratica i gambetti in partite blitz prima di usarli in torneo",
+      "Prepara una risposta solida contro ogni possibile rifiuto del gambetto"
+    ]
+  }
+}

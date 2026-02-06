@@ -750,6 +750,8 @@ translate N Category {Categorie} ;
 menuText N OprepFile "Bestand" 0
 menuText N OprepFileText "Bewaren in tekstformaat..." 13
 menuText N OprepFileHtml " Bewaren in HTML-formaat..." 13
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText N OprepFileOptions "Opties..." 0
 menuText N OprepFileClose "Sluit rapportvenster" 0
 menuText N OprepFavorites "Favorieten" 1 ;

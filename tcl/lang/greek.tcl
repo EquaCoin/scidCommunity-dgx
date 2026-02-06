@@ -752,6 +752,8 @@ translate G Category {Κατηγορία}
 menuText G OprepFile "Αρχείο" 0
 menuText G OprepFileText "Εκτύπωση σε αρχείο κειμένου..." 9
 menuText G OprepFileHtml "Εκτύπωση σε αρχείο HTML..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText G OprepFileOptions "Επιλογές..." 0
 menuText G OprepFileClose "Κλείσιμο παραθύρου αναφορών" 0
 menuText G OprepFavorites "Προτιμώμενα" 1

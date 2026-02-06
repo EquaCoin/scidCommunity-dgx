@@ -736,6 +736,8 @@ translate F Category {Catégorie}
 menuText F OprepFile "Fichier" 0
 menuText F OprepFileText "Écrire dans un fichier texte..." 23
 menuText F OprepFileHtml "Écrire dans un fichier HTML..." 23
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText F OprepFileOptions "Options..." 0
 menuText F OprepFileClose "Fermer la fenêtre du rapport" 0
 menuText F OprepFavorites "Favoris" 1

@@ -759,6 +759,8 @@ translate U Category {Kategoria}
 menuText U OprepFile "Tiedosto" 0
 menuText U OprepFileText "Tulosta tekstitiedostoon..." 1
 menuText U OprepFileHtml "Tulosta HTML-tiedostoon..." 8
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText U OprepFileOptions "Asetukset..." 0
 menuText U OprepFileClose "Sulje raportti-ikkuna" 0
 menuText U OprepFavorites "Suosikit" 2

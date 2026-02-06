@@ -728,6 +728,8 @@ translate H Category {Kategória}
 menuText H OprepFile "Fájl" 0
 menuText H OprepFileText "Nyomtatás szövegfájlba..." 10
 menuText H OprepFileHtml "Nyomtatás HTML-fájlba..." 10
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText H OprepFileOptions "Beállítások..." 0
 menuText H OprepFileClose "Ablak bezárása" 8
 menuText H OprepFavorites "Kedvencek" 0

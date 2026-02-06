@@ -758,6 +758,8 @@ translate J Category {Категорија}
 menuText J OprepFile "Филе" 0
 menuText J OprepFileText "Штампај у текстуалну датотеку..." 9
 menuText J OprepFileHtml "Штампај у ХТМЛ датотеку..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText J OprepFileOptions "Опције..." 0
 menuText J OprepFileClose "Затворите прозор извештаја" 0
 menuText J OprepFavorites "Фаворитес" 1

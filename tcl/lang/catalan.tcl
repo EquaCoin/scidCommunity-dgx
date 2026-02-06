@@ -746,6 +746,8 @@ translate K Category {Categoría}
 menuText K OprepFile "Arxiu" 0
 menuText K OprepFileText "Imprimir a arxiu text..." 20
 menuText K OprepFileHtml "Imprimir a arxiu HTML..." 20
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText K OprepFileOptions "Opcions..." 0
 menuText K OprepFileClose "Tancar finestra de l'informe d'obertura" 0
 menuText K OprepFavorites "Preferits" 1

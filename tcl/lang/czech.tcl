@@ -725,6 +725,8 @@ translate C Category {Kategorie}
 menuText C OprepFile "Soubor" 0
 menuText C OprepFileText "Vytisknout do textového souboru..." 14
 menuText C OprepFileHtml "Vytisknout do HTML souboru..." 14
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText C OprepFileOptions "Volby" 0
 menuText C OprepFileClose "Zavøít okno s profilem" 0
 menuText C OprepFavorites "Oblíbené" 0

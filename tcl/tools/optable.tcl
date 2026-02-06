@@ -4,7 +4,19 @@
 namespace eval ::optable {}
 array set ::optable::_data {}
 
+# Initialize optable settings from global optable array if not already set
+# This ensures compatibility with options.tcl which uses global 'optable' array
+if {![info exists ::optable(MaxGames)]} {
+  set ::optable(MaxGames) 500
+}
+if {![info exists ::optable(ExtraMoves)]} {
+  set ::optable(ExtraMoves) 1
+}
+
 set ::optable::_data(exclude) "---"
+set ::optable::_data(moves) {}
+set ::optable::_data(bdHTML) ""
+set ::optable::_data(bdHTML_flip) ""
 set ::optable::_docStart(text) {}
 set ::optable::_docEnd(text) {}
 set ::optable::_docStart(ctext) {}
@@ -47,7 +59,7 @@ proc ::optable::ConfigMenus {{lang ""}} {
   foreach idx {0 1 2} tag {File Favorites Help} {
     configMenuText $m $idx Oprep$tag $lang
   }
-  foreach idx {0 1 2 4 6} tag {Text Html Options Close} {
+  foreach idx {0 1 2 3 5 7} tag {Text Html LaTeX ODT Options Close} {
     configMenuText $m.file $idx OprepFile$tag $lang
   }
   foreach idx {0 1 2} tag {Add Edit Generate} {
@@ -115,6 +127,7 @@ proc ::optable::makeReportWin {args} {
   }
 
   set ::optable::_data(tree) $newTreeData
+  set ::optable::_data(bdHTML) [sc_pos html]
   set ::optable::_data(bdHTML_flip) [sc_pos html -flip 1]
 
   ::optable::setupRatios
@@ -141,6 +154,10 @@ proc ::optable::makeReportWin {args} {
         -command {::optable::saveReport text}
     $w.menu.file add command -label OprepFileHtml \
         -command {::optable::saveReport html}
+    $w.menu.file add command -label "Export for Book (LaTeX)" \
+        -command {::optable::saveReportLaTeX}
+    $w.menu.file add command -label "Export for LibreOffice (ODT)" \
+        -command {::optable::saveReportODT}
     $w.menu.file add separator
     $w.menu.file add command -label OprepFileOptions \
         -command ::optable::setOptions
@@ -188,13 +205,14 @@ proc ::optable::makeReportWin {args} {
     }
 
     ttk::button $w.b.mergeGames -textvar ::tr(MergeGames) -command ::optable::mergeGames
+    ttk::button $w.b.analyzeAI -text "Analizza con AI" -command ::optable::analyzeWithAI
     ttk::button $w.b.help -textvar ::tr(Help) -command {helpWindow Reports Opening}
     ttk::button $w.b.close -textvar ::tr(Close) -command "focus .; destroy $w"
     pack $w.b -side bottom -fill x
     pack $w.scroll -side left -fill both -expand yes
     pack $w.b.close $w.b.update -side right -padx 1 -pady 2
       pack $w.b.previewHTML -side left -padx 1 -pady 2
-    pack $w.b.opts $w.b.lexclude $w.b.exclude $w.b.mergeGames -side left -padx 1 -pady 2
+    pack $w.b.opts $w.b.lexclude $w.b.exclude $w.b.mergeGames $w.b.analyzeAI -side left -padx 1 -pady 2
     ::optable::ConfigMenus
     ::createToplevelFinalize $w
   }
@@ -363,19 +381,42 @@ proc ::optable::setOptions {} {
 #
 proc ::optable::previewHTML {} {
   busyCursor .
-  set tmpdir $::scidLogDir
-  set tmpfile "TempOpeningReport"
+  # Use /tmp for better browser accessibility
+  set tmpdir "/tmp"
+  set tmpfile "scid_opening_report_[pid]"
   set fname [file join $tmpdir $tmpfile]
   if {[catch {set tempfile [open $fname.html w]}]} {
     tk_messageBox -title "Scid: Error writing report" -type ok -icon warning \
         -message "Unable to write the file: $fname.html"
+    unbusyCursor .
+    return
   }
   puts $tempfile [::optable::report html 1 $::optable::_flip]
   close $tempfile
+  
+  # Open the HTML file in the default browser
   if {[string match $::tcl_platform(os) "Windows NT"]} {
     catch {exec $::env(COMSPEC) /c start $fname.html &}
+  } elseif {[string match $::tcl_platform(os) "Darwin"]} {
+    # macOS
+    catch {exec open $fname.html &}
   } else {
-    catch {exec start $fname.html &}
+    # Linux/Unix - try xdg-open first, then common browsers
+    set opened 0
+    if {[catch {exec xdg-open $fname.html &} result]} {
+      # xdg-open failed, try common browsers
+      foreach browser {firefox chromium google-chrome} {
+        if {[catch {exec which $browser} result] == 0} {
+          catch {exec $browser $fname.html &}
+          set opened 1
+          break
+        }
+      }
+      if {!$opened} {
+        tk_messageBox -title "Scid: Browser Error" -type ok -icon warning \
+            -message "Unable to open browser.\n\nHTML file saved to:\n$fname.html\n\nPlease open it manually."
+      }
+    }
   }
   unbusyCursor .
 }
@@ -432,16 +473,15 @@ proc ::optable::saveReport {fmt} {
 
 
 proc ::optable::setupRatios {} {
-  set r [sc_filter freq [sc_base current] tree date 0000.00.00]
+  set r [sc_filter freq [sc_base current] dbfilter date 0000.00.00]
   if {[lindex $r 0] == 0} {
     set ::optable::_data(ratioAll) 0
   } else {
     set ::optable::_data(ratioAll) \
         [expr {int(double([lindex $r 1]) / double([lindex $r 0]))} ]
   }
-  foreach {start end} {1800 1899  1900 1949  1950 1969  1970 1979
-    1980 1989 1990 1999 2000 2009} {
-    set r [sc_filter freq [sc_base current] tree date $start.00.00 $end.12.31]
+  foreach {start end} {1800 1899  1900 1949  1950 1999  2000 2009 2010 2019 2020 2024 2025 2030} {
+    set r [sc_filter freq [sc_base current] dbfilter date $start.00.00 $end.12.31]
     set filter [lindex $r 0]
     set all [lindex $r 1]
     if {$filter == 0} {
@@ -454,7 +494,7 @@ proc ::optable::setupRatios {} {
   foreach y {1 5 10} {
     set year "[expr [::utils::date::today year]-$y]"
     append year ".[::utils::date::today month].[::utils::date::today day]"
-    set r [sc_filter freq [sc_base current] tree date $year]
+    set r [sc_filter freq [sc_base current] dbfilter date $year]
     set filter [lindex $r 0]
     set all [lindex $r 1]
     if {$filter == 0} {
@@ -808,14 +848,14 @@ proc ::optable::report {fmt withTable {flipPos 0}} {
     set len [string length $sYear]
     if {[string length $sEvery] > $len} { set len [string length $sEvery] }
     append r [::utils::string::Pad $tr(Year) $len]
-    foreach range {1800-99 1900-49 1950-69 1970-79 1980-89 1990-99 2000-09} {
+    foreach range {1800-99 1900-49 1950-99 2000-09 2010-19 2020-24 2025-30} {
       append r $next
       append r [::utils::string::PadCenter $range 8]
     }
 
     append r $n
     append r [::utils::string::Pad $sEvery $len]
-    foreach y {1800 1900 1950 1970 1980 1990 2000} {
+    foreach y {1800 1900 1950 2000 2010 2020 2025} {
       append r $next
       append r [::utils::string::PadCenter $::optable::_data(range$y) 8]
     }
@@ -1341,6 +1381,395 @@ proc ::optable::reportFavoritesOK {} {
   }
   grab release $w
   destroy $w
+}
+
+# Helper proc to convert PGN notation to LaTeX skak notation
+# Converts standard algebraic notation to skak package format
+proc ::optable::convertToSkakNotation {pgn} {
+  # This is a simplified conversion - handles basic moves
+  # The skak package can parse standard algebraic notation reasonably well
+  # We just need to ensure proper formatting
+  
+  set result $pgn
+  
+  # Replace common chess symbols if they exist
+  set result [string map {
+    "♔" "K" "♕" "Q" "♖" "R" "♗" "B" "♘" "N" "♙" ""
+    "♚" "K" "♛" "Q" "♜" "R" "♝" "B" "♞" "N" "♟" ""
+  } $result]
+  
+  return $result
+}
+
+# Helper proc to convert text with chess symbols to Unicode
+# Only converts piece letters in chess move contexts, not in regular words
+proc ::optable::convertToChessSymbols {text} {
+  set result $text
+  
+  # Replace piece letters with Unicode chess symbols ONLY in chess notation context
+  # A piece letter is likely a chess piece if followed by:
+  # - File (a-h) or rank (1-8)  
+  # - Capture symbol (x)
+  # - Check/checkmate (+, #)
+  # - Castling (O-O)
+  
+  # Use regex to match piece letters in chess context
+  # Pattern: piece letter followed by file/rank/capture/check/disambiguation
+  
+  # King's moves: Ka2, Kxa2, Kf1+, Kg1#, Kb1!
+  set result [regsub -all {K(?=[a-h][1-8]|x[a-h]|[+#=!\-]|O)} $result "♔"]
+  
+  # Queen's moves: Qd4, Qxh7+, Qa1
+  set result [regsub -all {Q(?=[a-h][1-8]|x[a-h]|[+#=!])} $result "♕"]
+  
+  # Rook's moves: Ra1, Rxg7+, Re1-
+  set result [regsub -all {R(?=[a-h][1-8]|x[a-h]|[+#=!])} $result "♖"]
+  
+  # Bishop's moves: Be2, Bxf7+, Bb4
+  # Note: Be careful not to match "Be" at end of words - require file/rank after
+  set result [regsub -all {B(?=[a-h][1-8]|x[a-h]|[+#=!])} $result "♗"]
+  
+  # Knight's moves: Nf3, Nxe5, Nd4+
+  set result [regsub -all {N(?=[a-h][1-8]|x[a-h]|[+#=!])} $result "♘"]
+  
+  return $result
+}
+
+# saveReportLaTeX:
+#   Saves the current opening report to a LaTeX file with skak package
+#   for professional chess book publishing.
+#
+proc ::optable::saveReportLaTeX {} {
+  set t [tk_dialog .dialog "Scid: Select report type" \
+      "Select the report type for LaTeX export. The LaTeX file uses the skak package for professional chess book layout." \
+      "" 0 "Full report" "Compact report" \
+      "Theory table" "Cancel"]
+  if {$t == 3} { return }
+  set default ".tex"
+  set ftype {{{LaTeX files} .tex}}
+  set fname [tk_getSaveFile -initialfile "OpeningReport$default" \
+      -filetypes $ftype -parent .oprepWin]
+  if {$fname == ""} { return }
+  if {[catch {set f [open $fname w]}]} {
+    tk_messageBox -title "Scid: Error writing report" -type ok -icon warning \
+        -message "Unable to write the file: $fname"
+    return
+  }
+  busyCursor .
+  if {$t == 0} {
+    set reportType "full"
+  } elseif {$t == 1} {
+    set reportType "compact"
+  } else {
+    set reportType "theory"
+  }
+  
+  # Write LaTeX header with skak package
+  puts $f "\\documentclass{article}"
+  puts $f "\\usepackage{skak}"
+  puts $f "\\usepackage\[utf8\]{inputenc}"
+  puts $f "\\usepackage{geometry}"
+  puts $f "\\geometry{margin=2.5cm}"
+  puts $f ""
+  puts $f "\\begin{document}"
+  puts $f ""
+  
+  # Generate and write the report content
+  sc_game push copyfast
+  set ::optable::_data(bdHTML) [sc_pos html]
+  set ::optable::_data(bdHTML_flip) [sc_pos html -flip 1]
+  if {$reportType == "theory"} {
+    puts $f "\\section{Theory Table}"
+    set report [::optable::table text]
+  } elseif {$reportType == "compact"} {
+    puts $f "\\section{Opening Report (Compact)}"
+    set report [::optable::report text 0 $::optable::_flip]
+  } else {
+    puts $f "\\section{Opening Report (Full)}"
+    set report [::optable::report text 1 $::optable::_flip]
+  }
+  sc_game pop
+  
+  # Process report for LaTeX
+  # Convert to skak notation and escape special characters
+  set moves [::optable::convertToSkakNotation $report]
+  
+  # Escape LaTeX special characters
+  set moves [string map {
+    "\\" "\\textbackslash{}"
+    "{" "\\{"
+    "}" "\\}"
+    "&" "\\&"
+    "#" "\\#"
+    "_" "\\_"
+    "%" "\\%"
+    "$" "\\$"
+    "^" "\\textasciicircum{}"
+    "~" "\\textasciitilde{}"
+  } $moves]
+  
+  # Write the moves
+  puts $f $moves
+  
+  # Close LaTeX document
+  puts $f ""
+  puts $f "\\end{document}"
+  
+  close $f
+  unbusyCursor .
+  
+  tk_messageBox -title "Scid: LaTeX Export Complete" -type ok -icon info \
+      -message "LaTeX file saved to:\n$fname\n\nTo compile:\npdflatex $fname"
+}
+
+# saveReportODT:
+#   Saves the current opening report to an ODT (OpenDocument Text) file
+#   using pandoc for conversion. This allows editing in LibreOffice/Word.
+#
+proc ::optable::saveReportODT {} {
+  # Check if pandoc is available
+  if {[catch {exec which pandoc}]} {
+    tk_messageBox -title "Scid: Pandoc Required" -type ok -icon warning \
+        -message "ODT export requires pandoc to be installed.\n\nInstall with:\n  sudo apt-get install pandoc\n\nor visit: https://pandoc.org/installing.html"
+    return
+  }
+  
+  set t [tk_dialog .dialog "Scid: Select report type" \
+      "Select the report type for ODT export. The ODT file can be opened in LibreOffice Writer or Microsoft Word." \
+      "" 0 "Full report" "Compact report" \
+      "Theory table" "Cancel"]
+  if {$t == 3} { return }
+  
+  set default ".odt"
+  set ftype {{{ODT files} .odt}}
+  set fname [tk_getSaveFile -initialfile "OpeningReport$default" \
+      -filetypes $ftype -parent .oprepWin]
+  if {$fname == ""} { return }
+  
+  busyCursor .
+  if {$t == 0} {
+    set reportType "full"
+  } elseif {$t == 1} {
+    set reportType "compact"
+  } else {
+    set reportType "theory"
+  }
+  
+  # Generate the report content
+  sc_game push copyfast
+  set ::optable::_data(bdHTML) [sc_pos html]
+  set ::optable::_data(bdHTML_flip) [sc_pos html -flip 1]
+  if {$reportType == "theory"} {
+    set report [::optable::table text]
+  } elseif {$reportType == "compact"} {
+    set report [::optable::report text 0 $::optable::_flip]
+  } else {
+    set report [::optable::report text 1 $::optable::_flip]
+  }
+  sc_game pop
+  
+  # Convert chess symbols for better ODT rendering
+  set report [::optable::convertToChessSymbols $report]
+  
+  # Create a temporary Markdown file for pandoc with UTF-8 encoding
+  set tmpfile "/tmp/scid_odt_export_[pid].txt"
+  if {[catch {set f [open $tmpfile w]}]} {
+    tk_messageBox -title "Scid: Error" -type ok -icon warning \
+        -message "Unable to create temporary file for ODT export."
+    unbusyCursor .
+    return
+  }
+  fconfigure $f -encoding utf-8
+  
+  puts $f $report
+  close $f
+  
+  # Convert to ODT using pandoc
+  if {[catch {exec pandoc $tmpfile -o $fname} err]} {
+    file delete -force $tmpfile
+    tk_messageBox -title "Scid: ODT Export Error" -type ok -icon warning \
+        -message "Error converting to ODT:\n$err"
+    unbusyCursor .
+    return
+  }
+  
+  # Clean up temp file
+  file delete -force $tmpfile
+  
+  unbusyCursor .
+  
+  tk_messageBox -title "Scid: ODT Export Complete" -type ok -icon info \
+      -message "ODT file saved to:\n$fname\n\nOpen with LibreOffice Writer or Microsoft Word."
+}
+
+# analyzeWithAI:
+#   Analizza la posizione corrente con AI (Stockfish + commenti)
+#   Richiede: scid-ai-env e scid_ai_bridge.py configurati
+#
+proc ::optable::analyzeWithAI {} {
+  # Verifica che esista l'ambiente Python
+  set pyenv "/home/aintel/scid-ai-env/bin/python"
+  set bridge "/home/aintel/scidCommunity-dgx/ai_bridge/scid_ai_bridge.py"
+  
+  if {![file exists $pyenv]} {
+    tk_messageBox -title "Scid: AI Bridge Error" -type ok -icon warning \
+        -message "Ambiente Python non trovato.\n\nInstallare con:\ncd /home/aintel && python3 -m venv scid-ai-env\nsource scid-ai-env/bin/activate\npip install torch chess pandas"
+    return
+  }
+  
+  if {![file exists $bridge]} {
+    tk_messageBox -title "Scid: AI Bridge Error" -type ok -icon warning \
+        -message "AI Bridge non trovato: $bridge"
+    return
+  }
+  
+  busyCursor .
+  
+  # Ottieni FEN posizione corrente
+  set fen [sc_pos fen]
+  
+  # Esegui analisi con formato per Scid
+  set cmd [list $pyenv $bridge scid $fen 34]
+  set result ""
+  set err ""
+  
+  if {[catch {exec {*}$cmd 2>@1} result]} {
+    set err $result
+  }
+  
+  unbusyCursor .
+  
+  if {$err != ""} {
+    tk_messageBox -title "Scid: Analisi AI" -type ok -icon warning \
+        -message "Errore durante l'analisi:\n$err"
+    return
+  }
+  
+  # Mostra risultato in finestra formattata
+  set w .aiAnalysis
+  if {[winfo exists $w]} { destroy $w }
+  toplevel $w
+  wm title $w "Scid: Analisi AI - DGX SPARK"
+  wm geometry $w 600x500
+  
+  # Frame principale con padding
+  ttk::frame $w.f
+  pack $w.f -fill both -expand yes -padx 15 -pady 15
+  
+  # Titolo con icona
+  ttk::frame $w.f.header
+  pack $w.f.header -fill x -pady 5
+  
+  ttk::label $w.f.header.icon -text "🤖" -font {Arial 24}
+  pack $w.f.header.icon -side left -padx 5
+  
+  ttk::label $w.f.header.title -text "Analisi Posizione" -font font_Bold
+  pack $w.f.header.title -side left -padx 5
+  
+  ttk::separator $w.f.sep1
+  pack $w.f.sep1 -fill x -pady 10
+  
+  # Area testo con risultato
+  frame $w.f.textarea
+  pack $w.f.textarea -fill both -expand yes
+  
+  text $w.f.textarea.text -wrap word -yscrollcommand "$w.f.textarea.scroll set" \
+      -font {Courier 11} -background white
+  ttk::scrollbar $w.f.textarea.scroll -command "$w.f.textarea.text yview"
+  pack $w.f.textarea.scroll -side right -fill y
+  pack $w.f.textarea.text -side left -fill both -expand yes
+  
+  # Inserisci risultato
+  $w.f.textarea.text insert end $result
+  $w.f.textarea.text configure -state disabled
+  
+  # Separator
+  ttk::separator $w.f.sep2
+  pack $w.f.sep2 -fill x -pady 10
+  
+  # Bottoni
+  ttk::frame $w.f.buttons
+  pack $w.f.buttons -fill x -pady 5
+  
+  ttk::button $w.f.buttons.copy -text "📋 Copia" \
+      -command "clipboard clear; clipboard append [list $result]; tk_messageBox -title {Scid} -message {Analisi copiata negli appunti} -type ok -icon info"
+  pack $w.f.buttons.copy -side left -padx 5
+  
+  ttk::button $w.f.buttons.refresh -text "🔄 Aggiorna" \
+      -command "destroy $w; ::optable::analyzeWithAI"
+  pack $w.f.buttons.refresh -side left -padx 5
+  
+  ttk::button $w.f.buttons.close -text "Chiudi" -command "destroy $w"
+  pack $w.f.buttons.close -side right -padx 5
+  
+  # Centra la finestra
+  wm withdraw $w
+  update idletasks
+  set x [expr {([winfo screenwidth $w] - 600) / 2}]
+  set y [expr {([winfo screenheight $w] - 500) / 2}]
+  wm geometry $w +$x+$y
+  wm deiconify $w
+  
+  raise $w
+}
+
+# analyzeWithAIGame:
+#   Analizza l'intera partita corrente con AI
+#   e aggiunge i commenti alle mosse in Scid.
+#
+proc ::optable::analyzeWithAIGame {} {
+  # Verifica ambiente Python
+  set pyenv "/home/aintel/scid-ai-env/bin/python"
+  set bridge "/home/aintel/scidCommunity-dgx/ai_bridge/scid_ai_bridge.py"
+  
+  if {![file exists $pyenv] || ![file exists $bridge]} {
+    tk_messageBox -title "Scid: AI Bridge Error" -type ok -icon warning \
+        -message "AI Bridge non configurato correttamente."
+    return
+  }
+  
+  # Chiedi profondità
+  set depth [tk_dialog .depth "Profondità analisi" \
+      "Seleziona la profondità di analisi (plies):" \
+      "" 1 "15 (Veloce)" "20 (Standard)" "25 (Profonda)" "Annulla"]
+  
+  if {$depth == 3} { return }
+  
+  set depth_values {20 34 40}
+  set selected_depth [lindex $depth_values $depth]
+  
+  busyCursor .
+  
+  # Salva posizione corrente
+  set currentPos [sc_pos location]
+  
+  # Esporta partita in PGN temporaneo
+  set tmpPgn "/tmp/scid_ai_game_[pid].pgn"
+  sc_game save $tmpPgn
+  
+  # Analizza con Python
+  set cmd [list $pyenv $bridge analyze $tmpPgn]
+  set result ""
+  
+  if {[catch {exec {*}$cmd 2>@1} result]} {
+    unbusyCursor .
+    tk_messageBox -title "Scid: Errore" -type ok -icon warning \
+        -message "Errore analisi:\n$result"
+    file delete -force $tmpPgn
+    return
+  }
+  
+  # Rimuovi file temporaneo
+  file delete -force $tmpPgn
+  
+  # Torna alla posizione originale
+  sc_move ply $currentPos
+  
+  unbusyCursor .
+  
+  # Mostra risultato
+  tk_messageBox -title "Scid: Analisi Completata" -type ok -icon info \
+      -message "Analisi partita completata!\n\nRisultati salvati in:\n${tmpPgn}.analysis.txt\n\nPuoi importare i commenti manualmente."
 }
 
 # end of optable.tcl

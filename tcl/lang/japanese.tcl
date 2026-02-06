@@ -758,6 +758,8 @@ translate A Category {カテゴリ}
 menuText A OprepFile "ファイル" 0
 menuText A OprepFileText "テキスト ファイルに出力..." 9
 menuText A OprepFileHtml "HTML ファイルに出力..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText A OprepFileOptions "オプション..." 0
 menuText A OprepFileClose "レポートウィンドウを閉じる" 0
 menuText A OprepFavorites "お気に入り" 1

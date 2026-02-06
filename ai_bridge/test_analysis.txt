@@ -1,0 +1,50 @@
+=== ANALISI AI - Scid Bridge ===
+
+Mossa 1:
+  FEN: rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1
+  Valutazione: 0.47
+  Linea principale: e5 Nf3 Nc6 Bb5 a6
+  Commento: Posizione bilanciata (0.47). e5 Nf3 Nc6 Bb5 a6
+
+Mossa 5:
+  FEN: r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3
+  Valutazione: 0.38
+  Linea principale: a6 Ba4 Nf6 O-O Nxe4
+  Commento: Posizione bilanciata (0.38). a6 Ba4 Nf6 O-O Nxe4
+
+Mossa 10:
+  FEN: r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 4 6
+  Valutazione: 0.41
+  Linea principale: Re1 b5 Bb3 O-O c3
+  Commento: Posizione bilanciata (0.41). Re1 b5 Bb3 O-O c3
+
+Mossa 15:
+  FEN: r1bqk2r/2p1bppp/p1np1n2/1p2p3/4P3/1BP2N2/PP1P1PPP/RNBQR1K1 b kq - 0 8
+  Valutazione: 0.44
+  Linea principale: O-O h3 Bb7 d4 Re8
+  Commento: Posizione bilanciata (0.44). O-O h3 Bb7 d4 Re8
+
+Mossa 20:
+  FEN: r1bq1rk1/2pnbppp/p2p1n2/1p2p3/3PP3/1BP2N1P/PP3PP1/RNBQR1K1 w - - 1 11
+  Valutazione: 0.45
+  Linea principale: Nbd2 Bb7 Bc2 Re8 Nf1
+  Commento: Posizione bilanciata (0.45). Nbd2 Bb7 Bc2 Re8 Nf1
+
+Mossa 25:
+  FEN: r2q1rk1/1b1nbppp/p1pp1n2/1p2p1B1/2PPP3/1BN2N1P/PP3PP1/R2QR1K1 b - - 3 13
+  Valutazione: -0.03
+  Linea principale: b4 Na4 c5 d5 Nxd5
+  Commento: Posizione bilanciata (-0.03). b4 Na4 c5 d5 Nxd5
+
+Mossa 30:
+  FEN: 2rqr1k1/1b1nbpp1/p1pp1n1p/1p2p3/2PPP2B/1BN2N1P/PPQ2PP1/R3R1K1 w - - 4 16
+  Valutazione: 0.67
+  Linea principale: c5 Nh5 Bxe7 Qxe7 cxd6
+  Commento: Bianco è leggermente meglio (+0.67). Continuazione: c5 Nh5 Bxe7 Qxe7 cxd6
+
+Mossa 35:
+  FEN: 2r1r1k1/1bqnbpp1/p2p1n1p/1ppPp3/2P1P2B/PBN2N1P/1PQ2PP1/3RR1K1 b - - 0 18
+  Valutazione: 0.64
+  Linea principale: b4 Ne2 g5 Bg3 a5
+  Commento: Bianco è leggermente meglio (+0.64). Continuazione: b4 Ne2 g5 Bg3 a5
+

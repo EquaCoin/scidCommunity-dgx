@@ -777,6 +777,8 @@ translate S Category {Categoría}
 menuText S OprepFile "Archivo" 0
 menuText S OprepFileText "Imprimir en archivo texto..." 20
 menuText S OprepFileHtml "Imprimir en archivo HTML..." 20
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText S OprepFileOptions "Opciones..." 0
 menuText S OprepFileClose "Cerrar ventana del informe de la apertura" 0
 menuText S OprepFavorites "Favoritos" 1

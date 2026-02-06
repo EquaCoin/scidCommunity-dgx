@@ -693,6 +693,8 @@ translate M Category {Category}
 menuText M OprepFile "直线" 0
 menuText M OprepFileText "Print to Text File..." 9
 menuText M OprepFileHtml "Print to HTML File..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText M OprepFileOptions "选项..." 0
 menuText M OprepFileClose "Close Report Window" 0
 menuText M OprepFavorites "Favorites" 1

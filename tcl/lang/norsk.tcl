@@ -730,6 +730,8 @@ translate O Category {Category} ;# ***
 menuText O OprepFile "Fil" 0
 menuText O OprepFileText "Skriv til tekstfil..." 0
 menuText O OprepFileHtml "Skriv til HTML-fil..." 0
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText O OprepFileOptions "Innstillinger..." 0
 menuText O OprepFileClose "Lukk rapport-vindu" 0
 menuText O OprepFavorites "Favorites" 1 ;# ***

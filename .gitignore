@@ -1,55 +1,90 @@
+# Scid Community DGX - Gitignore
+
+# Build artifacts
 *.o
 *.a
-*.lo
-*.la
 *.so
 *.obj
-*.d
-Makefile
-Makefile.bak
+*.lib
+*.dll
+*.exe
 
-*~
+# Build directories
+bin/
+build/
+_build/
+cmake-build-*/
+
+# Scid specific
+*.si4
+*.si5
+*.sg4
+*.sg5
+*.sn4
+*.sn5
+.scid*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+scid-ai-env/
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# AI Bridge output
+ai_bridge/book_output/*.pdf
+ai_bridge/book_output/*.tex
+ai_bridge/book_output/*.aux
+ai_bridge/book_output/*.log
+ai_bridge/book_output/*.out
+ai_bridge/book_output/*.toc
+ai_bridge/__pycache__/
+ai_bridge/*.pyc
+
+# Temp files
+/tmp/
+*.tmp
+*.log
 *.swp
 *.swo
-\#*\#
-.\#*
-*.patch
+*~
+.DS_Store
 
-.cache
-.vs
-.vscode
-.flatpak-builder
+# IDE
+.vscode/
+.idea/
+*.sublime-*
 
-engines/phalanx-scid/phalanx-scid
-engines/togaII1.2.1a/src/.depend
-engines/togaII1.2.1a/src/togaII
-pgnfix
-pgnscid
-sc_addmove
-sc_eco
-sc_epgn
-sc_import
-sc_remote
-sc_spell
-sc_tree
-scid
-scidlet
-scidpgn
-scidt
-scmerge
-spf2spi
-spliteco
-tcscid
-tkscid
-build/
-Debug
-Release
-Testing
-winpackage
-scidCommunity
-books/komodo.bin
-snapcraft-credentials.txt
-parts/
-stage/
-prime/
-*.snap
+# User data (non commit database)
+*.pgn
+*.cbv
+*.icc
+*.icm
+*.si5.bak
+
+# Documentation build
+*.pdf
+!ai_bridge/book_output/libro_gambetti_simple.pdf
+
+# Test outputs
+*.analysis.txt
+test_*.pgn

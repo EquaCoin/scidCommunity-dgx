@@ -1,109 +1,214 @@
-# scidCommunity
+# Scid Community - DGX SPARK Edition 🚀♟️
 
-<p align="center">
-<img width="256" height="256" alt="io github whelanh scidCommunity" src="https://github.com/user-attachments/assets/26277294-00cb-4660-964d-f88f4364e9c8" />
-</p>
+![Version](https://img.shields.io/badge/version-5.1.2--DGX-blue)
+![Platform](https://img.shields.io/badge/platform-ARM64-green)
+![Python](https://img.shields.io/badge/python-3.12+-yellow)
 
-**scidCommunity** is a powerful chess analysis and database program. Originally derived from `Scid` (Shane's Chess Information Database), it has evolved into a distinct tool with numerous enhancements and a growing community of over 700 users.
+Una versione ottimizzata di **Scid Community** per **NVIDIA DGX SPARK** (ARM64) con analisi AI integrata, esportazione professionale e generazione automatica di libri sugli scacchi.
 
-While it maintains compatibility with the original Scid database formats, **scidCommunity** focuses on modern features like integrations with Lichess and Chess.com, user-requested improvements, and a streamlined experience for analysis and database management. **scidCommunity** is free software and is released under the GPL licence.
+![DGX SPARK](https://img.shields.io/badge/DGX-SPARK-76B900?style=for-the-badge&logo=nvidia)
 
-### Key Enhancements & Features:
+---
 
-1. The **Header Search** dialogue has been improved with the addition of a new "Layouts" button at the lower left. This button replaces a "Save" button that has been disabled for years. The new button allows users to name, save and load sets of search parameters they use frequently.
-      - The hotkey Alt + s has been added to invoke the Search button. 
-2. The **Engine** windows have been enhanced with new depth and move time input windows for limiting an engine's calculations. If users choose to use Scid's **Save Options**, the inputs will be saved as the defaults for future use.
-3. A new **`Download TWIC Games`** option under the **`Tools`** menu that downloads' the most recent weekly games from [TWIC](https://theweekinchess.com/twic) and brings them into scidCommunity for filtering, merging with your database etc.
-4. New buttons in the **PGN Window**:
-      - *Table Base* looks up current position in the Lichess 7-man endgame table base
-      - *chess.com* uploads the current game to Chess.com
-      - *lichess.org* uploads the current game to Lichess.org
-      - *chessdb Engine Tree* opens the current position in chessdb.cn's tree of engine evaluaitons
-5. New (optional) "Sand" and "cobalt2" themes.
-6. New light colored buttons added for use in the Engine and Analysis windows when using "dark" and "cobalt2" themes. 
-7. Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/10) for better handling of long comments in the Game Info window.
-8. Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/13) to allow users to easily import their Lichess and chess.com games.
-9. Based on [user request](https://github.com/whelanh/scidCommunity/discussions/12), user can now limit the length of variations in the Analysis Engine annotation function.
-10. Implemented [user request](https://github.com/whelanh/scidCommunity/discussions/9) to allow opening Lichess broadcast tournament games.  If a game is ongoing, it will be updated every minute.
-11. Connected the new Lichess 7-man table base lookup to the **Finish Game** feature in the **Analysis Engine** window so auto-play doesn't go on longer than necessary. Also **Finish Game** now allows simultaneous time and depth limits on the engines used.
-12. Improved "Best Games" button in the Tree View to honor the state of the all_games checkbox
-13. Eliminated the dependence on the old Phalanx/Toga engines formerly needed to use the "Play/Tactical Game" feature.
-14. Add 2 fold and 3 fold repetition detection to the PGN Window (including when new moves are added).
-15. Add multi-colored arrows for engine analysis in Engine and Analysis windows. Top 3+ engine moves with color-coded arrows: green (Best), yellow (2nd), red (3rd+)
-16. Based on user request, adopted Lichess/ChessBase format for arrows and symbols as the default. User can revert to old Scid format in Options/Preferences/Moves if they want.
-17. Based on [user request](https://github.com/whelanh/scidCommunity/discussions/26), now down-arrow enters a variation in the PGN Window, up-arrow returns to main line.  Right-arrow moves forward in both main line and variation.
-18. Updated language translations in **Options/Language** and added Chinese, Turkish, Serbian Cyrillic, Japanese and Romanian translation files.
-19. Users can now see up to 4 half-move sequences in the **Tree Window**   The user's preferred Tree Window move depth can be saved under **Options/Preferences/Moves**
+## ✨ Caratteristiche Principali
 
-*Users with suggestions for further enhancements are welcome to write something in the Discussion section or submit a pull request.  Enjoy!*
+### 🤖 Analisi AI Integrata
+- **Stockfish SF18** compilato nativamente per ARM64 con ottimizzazioni NEON
+- Analisi posizionale a **34 plies** di profondità
+- **Caratteristiche dettagliate**:
+  - Fase del gioco (apertura/medio/finale)
+  - Struttura pedonale (isolati, doppiati, catene)
+  - Controllo del centro
+  - Colonne aperte e semiaperte
+  - Sicurezza del Re
+  - Vantaggio di spazio
+- **Strategie specifiche** generate automaticamente per la posizione
+- Integrazione diretta in Scid con pulsante "Analizza con AI"
 
-### 📸 scidCommunity in Action
+### 📊 Opening Report Potenziato
+- Fix calcolo popolarità con intervalli anni **2020-2030**
+- Esportazione **LaTeX** (pacchetto `skak` per diagrammi professionali)
+- Esportazione **ODT** per LibreOffice/Word
+- Esportazione **HTML** con anteprima browser
+- Menu multilingua aggiornato (22 lingue)
 
-| New "Layouts" Button | Engine Depth/Time Inputs |
-| :---: | :---: |
-| <img width="400" alt="Layouts button" src="https://github.com/user-attachments/assets/fdf27a66-5ae4-40de-8a86-28db86b29f22" /> | <img width="400" alt="Engine inputs" src="https://github.com/user-attachments/assets/0563010d-b20b-4771-8ef4-7470b8ebc9fb" /> |
-| **TWIC PGN Import** | **Lichess & Chess.com Buttons** |
-| <img width="400" alt="TWIC import" src="https://github.com/user-attachments/assets/16b9879a-1a68-4cd8-84a3-ff822310359b" /> | <img width="400" alt="Service buttons" src="https://github.com/user-attachments/assets/64a3c452-4ffb-4ff9-a39a-eac82b066118" /> |
-| **Table Base Lookup** | **Direct Game Download** |
-| <img width="400" alt="Table base" src="https://github.com/user-attachments/assets/b8becb46-a146-46cd-a8e5-1be7233151fd" /> | <img width="400" alt="Direct download" src="https://github.com/user-attachments/assets/1139c2ff-cfd1-4245-84de-fe0d6a3e30c6" /> |
-| **Lichess Broadcasts** |  **Move Sequences In Tree Window** |
-| <img width="400" alt="Broadcasts" src="https://github.com/user-attachments/assets/4505355c-6247-45bb-af21-b0f64270fb24" /> | <img width="994" height="451" alt="Screenshot_20260203_170414" src="https://github.com/user-attachments/assets/9e16b955-5660-47dc-8cdd-a4684e1979b6" />
- |
+### 📚 Generatore Libro Gambetti
+- **9 gambetti** documentati (King's, Evans, Queen's, Albin, Latvian, Budapest, Benko, Englund, Wilkes-Barre)
+- Template LaTeX professionale pronto per pubblicazione
+- Commenti personalizzabili via JSON
+- Statistiche integrabili da database Scid
 
+### ⚡ Ottimizzazioni DGX SPARK
+- Compilazione **ARM64 NEON** ottimizzata
+- Sfruttamento **128GB RAM unificata**
+- Python AI environment isolato
+- Performance motore scacchistico aumentata
 
+---
 
-## 💽 Releases
-Check latest **[Releases](https://github.com/whelanh/scidCommunity/releases)** for a deb, rpm, a Windows exe, a MacOS and AppImage installable package.  The deb has been tested against Ubuntu 24, the rpm against Fedora Rawhide, the AppImage against Fedora Kinoite (Rawhide) and the exe file against a Windows 11 virtual machine. The Mac version appears to be blocked by Apple's security protocols.  However if you build it yourself on a Mac (see below), you can run it by invoking it from the terminal. 
+## 📋 Requisiti
 
-Linux users can install scidCommunity from [Flathub](https://flathub.org/en/apps/io.github.whelanh.scidCommunity), however the Flathub update process is slower. The Flatpak is installed with limited access to your file system.  You will probably want to grant it access to your home directories for storing preferences and accessing your stored database.  You can do that with the **Flatseal** flatpak, or with the terminal command `flatpak override --user io.github.whelanh.scidCommunity --filesystem=home` or `flatpak override --user io.github.whelanh.scidcommunity --filesystem=/path/to/directory`
+### Hardware
+- **NVIDIA DGX SPARK** (consigliato) o sistema ARM64 equivalente
+- **RAM**: Minimo 8GB, consigliato 32GB+, ottimale 128GB
+- **Spazio**: ~5GB per installazione completa
 
-For the most recent developments, see the **[Releases](https://github.com/whelanh/scidCommunity/releases)** section or:
-* For rpm based Linux systems, ScidCommunity is also available through the [Fedora Copr Repo](https://copr.fedorainfracloud.org/coprs/whelanh/scidcommunity/)
-* For Arch-based systems, it is available on the [AUR](https://aur.archlinux.org/packages/scidcommunity) 
-* **scidCommunity** is also available from the [Snap Store](https://snapcraft.io/scidcommunity).
+### Software
+- **OS**: Ubuntu 22.04 LTS ARM64 (o superiore)
+- **Tcl/Tk**: 8.6+
+- **Python**: 3.10+
+- **LaTeX**: texlive-base (per esportazione)
+- **Pandoc**: (per esportazione ODT)
 
-## Building from Source
+---
 
-### macOS
+## 🚀 Installazione Rapida
+
+### 1. Prerequisiti
 ```bash
-git clone https://github.com/whelanh/scidCommunity.git
-cd scidCommunity
-./build_app.sh
-make install
+sudo apt-get update
+sudo apt-get install -y build-essential cmake tcl-dev tk-dev \
+    python3-venv python3-pip texlive-base pandoc git
 ```
 
-The `ScidCommunity.app` bundle contains the app and can be moved to `/Applications`. You can also create a symbolic link to the executable `ScidCommunity.app/Contents/scid/scid`.  However Apple security protocols may make this difficult.  You can build it from source using the commands listed above and then invoke it from the scidCommunity folder using the terminal command `./scidCommunity`   You may need to run `./build_app.sh` several times for Apple to download the needed tcl/tk libraries.
-
-### Linux
-Requires: `tcl8.6-dev`, `tk8.6-dev` (or equivalent for your distribution). It will now compile against tk and tcl 9.0 libraries (e.g. Fedora Rawhide `tcl-devel` and `tk-devel`), but if both 8.6 and 9.0 are available, it defaults to 8.6. 
-
-```sh
-git clone https://github.com/whelanh/scidCommunity.git
-cd scidCommunity
-./configure
-make
-sudo make install
-```
-If you have both Tcl/Tk 8.6 and 9.0 installed and wish to link against 9.0:
-```sh
-./configure TCL_VERSION="9.0"
-make
-sudo make install
+### 2. Clone e Build
+```bash
+git clone https://github.com/tuo-username/scidCommunity-dgx.git
+cd scidCommunity-dgx
+./dgx-spark-port/build_dgx_spark.sh
 ```
 
-#### CMake Build
-```sh
-git clone https://github.com/whelanh/scidCommunity.git
-cd scidCommunity
-mkdir build && cd build
-cmake -DCMAKE_BUILD_TYPE=Release ..
-make -j$(nproc)
-sudo make install
+### 3. Setup AI Environment
+```bash
+python3 -m venv ~/scid-ai-env
+source ~/scid-ai-env/bin/activate
+pip install torch chess pandas
 ```
 
+### 4. Test
+```bash
+./scidCommunity
+```
 
+---
 
+## 🎮 Utilizzo
 
+### Analisi AI
+1. Apri Scid e carica una partita
+2. Vai a **Strumenti → Opening Report**
+3. Clicca **"Analizza con AI"**
+4. Visualizza valutazione, linea principale e strategie specifiche
 
+### Esportazione Report
+1. Genera Opening Report
+2. Menu **File** → Esporta:
+   - **LaTeX**: Per libri professionali
+   - **ODT**: Per editing LibreOffice
+   - **HTML**: Per web/browser
 
+### Generatore Libro Gambetti
+```bash
+cd ai_bridge
+./create_gambit_book.sh mio_libro
+cd book_output
+# Visualizza: mio_libro.pdf
+```
 
+---
+
+## 📁 Struttura Progetto
+
+```
+scidCommunity-dgx/
+├── ai_bridge/              # Sistema AI completo
+│   ├── scid_ai_bridge.py   # Core analisi Stockfish
+│   ├── generate_gambit_book.py
+│   ├── comment_template.json
+│   ├── book_output/        # PDF libri generati
+│   └── ...
+├── dgx-spark-port/         # Script build DGX
+│   └── build_dgx_spark.sh
+├── tcl/tools/              # Modifiche Scid
+│   └── optable.tcl         # Opening Report potenziato
+├── tcl/lang/               # Traduzioni aggiornate
+└── README.md
+```
+
+---
+
+## 🔧 Troubleshooting
+
+### "Ambiente Python non trovato"
+```bash
+python3 -m venv ~/scid-ai-env
+source ~/scid-ai-env/bin/activate
+pip install torch chess pandas
+```
+
+### "Stockfish non trovato"
+```bash
+cd ~/Stockfish-sf_18
+make -j4
+```
+
+### Errori compilazione
+```bash
+# Verifica dipendenze
+sudo apt-get install -y tcl-dev tk-dev
+# Ricompila
+make clean
+./dgx-spark-port/build_dgx_spark.sh
+```
+
+---
+
+## 📚 Documentazione
+
+- [AI Integration Guide](ai_bridge/AI_INTEGRATION_README.md)
+- [Gambit Book Generator](ai_bridge/BOOK_README.md)
+- [Changelog](CHANGELOG.md)
+
+---
+
+## 🤝 Contributi
+
+Contributi benvenuti! 
+
+1. Fork del repository
+2. Crea branch feature (`git checkout -b feature/nuova-feature`)
+3. Commit modifiche (`git commit -am 'Aggiunta nuova feature'`)
+4. Push branch (`git push origin feature/nuova-feature`)
+5. Apri Pull Request
+
+---
+
+## 📜 Licenza
+
+Questo progetto è un fork di Scid Community. 
+
+- Codice originale Scid: GPL v2
+- Modifiche DGX SPARK: GPL v2
+
+Vedi file LICENSE per dettagli.
+
+---
+
+## 🙏 Crediti
+
+- **Scid Community** - Il fantastico database scacchistico originale
+- **Stockfish** - Il motore scacchistico open source #1
+- **NVIDIA DGX SPARK** - Hardware che rende possibile l'AI locale
+- **Python Chess** - Libreria per parsing scacchistico
+
+---
+
+## 📞 Supporto
+
+- Issues: [GitHub Issues](https://github.com/tuo-username/scidCommunity-dgx/issues)
+- Discussions: [GitHub Discussions](https://github.com/tuo-username/scidCommunity-dgx/discussions)
+- Email: tuo.email@example.com
+
+---
+
+**Fatto con ❤️ per la comunità scacchistica su DGX SPARK** 🚀♟️

@@ -731,6 +731,8 @@ translate W Category {Kategori}
 menuText W OprepFile "Fil" 0
 menuText W OprepFileText "Skriv ut till textfil..." 9
 menuText W OprepFileHtml "Skriv ut till HTML-fil..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText W OprepFileOptions "Alternativ..." 0
 menuText W OprepFileClose "Stäng rapportfönstret" 0
 menuText W OprepFavorites "Favoriter" 1 

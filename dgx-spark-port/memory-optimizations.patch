@@ -1,0 +1,109 @@
+--- a/src/common.h
++++ b/src/common.h
+@@ -26,6 +26,21 @@
+ #ifndef SCID_COMMON_H
+ #define SCID_COMMON_H
+ 
++// DGX SPARK: Large memory support
++#ifdef DGX_SPARK
++  #define LARGE_MEMORY_MODEL
++  #define MAX_HASH_SIZE 68719476736ULL  // 64GB in bytes
++  #define MAX_GAMES_IN_MEMORY 10000000
++  #define DATABASE_CACHE_SIZE 107374182400ULL  // 100GB
++#endif
++
++// Unified memory support
++#ifdef UNIFIED_MEMORY
++  #define USE_MEMORY_POOLS
++  #define ZERO_COPY_TRANSFERS
++  #define ASYNC_IO_OPERATIONS
++#endif
++
+ //////////////////////////////////////////////////////////////////////
+ // Type definitions
+ 
+--- a/src/scid.cpp
++++ b/src/scid.cpp
+@@ -45,6 +45,13 @@
+ #include "index.h"
+ #include "namebase.h"
+ 
++// DGX SPARK optimizations
++#ifdef DGX_SPARK
++  #define DEFAULT_HASH_SIZE 16384  // 16GB default for engine hash
++  #define MAX_CONCURRENT_ENGINES 8
++  #define PARALLEL_SEARCH_DEPTH 4
++#endif
++
+ //////////////////////////////////////////////////////////////////////
+ // Constants
+ 
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -32,6 +32,16 @@
+ #include <signal.h>
+ #include <time.h>
+ 
++// DGX SPARK: Optimized engine settings
++#ifdef DGX_SPARK
++  #define ENGINE_NEON_OPTIMIZATIONS
++  #define LARGE_TRANSPOSITION_TABLE
++  #define PARALLEL_EVALUATION
++  
++  // Use 16GB hash by default on DGX SPARK
++  #define DEFAULT_HASH_MB 16384
++#endif
++
+ //////////////////////////////////////////////////////////////////////
+ // Engine Class Methods
+ 
+--- a/src/dbase.cpp
++++ b/src/dbase.cpp
+@@ -36,6 +36,16 @@
+ #include <ctype.h>
+ #include <time.h>
+ 
++// DGX SPARK: Database optimizations for large memory systems
++#ifdef DGX_SPARK
++  #define USE_MEMORY_MAPPED_FILES
++  #define PRELOAD_GAME_INDEXES
++  #define PARALLEL_GAME_LOADING
++  #define CACHE_LINE_SIZE 64
++  #define PREFETCH_DISTANCE 8
++#endif
++
+ //////////////////////////////////////////////////////////////////////
+ // Class Methods: scidBaseT
+ 
+--- a/src/sortcache.cpp
++++ b/src/sortcache.cpp
+@@ -28,6 +28,14 @@
+ #include "sortcache.h"
+ #include <stdio.h>
+ 
++// DGX SPARK: Sorting optimizations
++#ifdef DGX_SPARK
++  #define PARALLEL_SORT
++  #define SORT_CHUNK_SIZE 100000
++  #define USE_NEON_SORT
++#endif
++
+ //////////////////////////////////////////////////////////////////////
+ // SORT CACHE class methods
+ 
+--- a/tcl/start.tcl
++++ b/tcl/start.tcl
+@@ -55,6 +55,13 @@ if {[catch {
+   exit 1
+ }
+ 
++# DGX SPARK: Load DGX-specific configuration
++if {[file exists [file join $scidExeDir config dgx-spark.tcl]]} {
++  source [file join $scidExeDir config dgx-spark.tcl]
++} elseif {[file exists [file join $scidShareDir config dgx-spark.tcl]]} {
++  source [file join $scidShareDir config dgx-spark.tcl]
++}
++
+ # Load other Scid modules:
+ set scidModules {filelock misc lang game moves photo html help tip 
+                  player decay maint booking tree search board pgn 

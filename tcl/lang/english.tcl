@@ -760,6 +760,8 @@ translate E Category {Category}
 menuText E OprepFile "File" 0
 menuText E OprepFileText "Print to Text File..." 9
 menuText E OprepFileHtml "Print to HTML File..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText E OprepFileOptions "Options..." 0
 menuText E OprepFileClose "Close Report Window" 0
 menuText E OprepFavorites "Favorites" 1
@@ -1692,3 +1694,8 @@ translate E BestMoveArrow "Best move arrow"
 translate E NewLocalEngine "+ New engine ..."
 }
 # end of english.tcl
+translate E OprepFileMarkdown {Export with Chess Symbols (Markdown)}
+translate E OprepFileLaTeX {Export for Book (LaTeX)}
+
+translate E OprepFileODT {Export for LibreOffice (ODT)}
+translate E ODTDesc {ODT format for LibreOffice/Word}

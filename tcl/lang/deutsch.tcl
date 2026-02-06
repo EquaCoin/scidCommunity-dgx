@@ -760,6 +760,8 @@ translate D Category {Kategorie}
 menuText D OprepFile "Datei" 0
 menuText D OprepFileText "Ausgabe in Textdatei..." 11
 menuText D OprepFileHtml "Ausgabe in HTML-Datei..." 11
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText D OprepFileOptions "Optionen..." 0
 menuText D OprepFileClose "Berichtsfenster schlieﬂen" 0
 menuText D OprepFavorites "Favoriten" 0

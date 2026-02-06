@@ -894,6 +894,8 @@ translate Y Category {Category} ;# ***
 menuText Y OprepFile "Fajl" 0
 menuText Y OprepFileText "©tampaj u Tekst fajl..." 10
 menuText Y OprepFileHtml "©tampaj u HTML fajl..." 10
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText Y OprepFileOptions "Opcije..." 0
 menuText Y OprepFileClose "Zatvori izve¹taj o otvaranjima" 0
 menuText Y OprepFavorites "Favorites" 1 ;# ***

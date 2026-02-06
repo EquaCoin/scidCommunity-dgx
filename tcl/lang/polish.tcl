@@ -741,6 +741,8 @@ translate P Category {Kategoria}
 menuText P OprepFile "Plik" 0
 menuText P OprepFileText "Zapisz w pliku tekstowym..." 15
 menuText P OprepFileHtml "Zapisz w pliku HTML..." 15
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText P OprepFileOptions "Opcje" 2
 menuText P OprepFileClose "Zamknij okno raportu" 0
 menuText P OprepFavorites "Ulubione" 1 

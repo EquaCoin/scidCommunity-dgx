@@ -758,6 +758,8 @@ translate L Category {Categorie}
 menuText L OprepFile "Fişier" 0
 menuText L OprepFileText "Imprimați în fișier text..." 9
 menuText L OprepFileHtml "Imprimați în fișier HTML..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText L OprepFileOptions "Opțiuni..." 0
 menuText L OprepFileClose "Închideți fereastra de raportare" 0
 menuText L OprepFavorites "Favorite" 1

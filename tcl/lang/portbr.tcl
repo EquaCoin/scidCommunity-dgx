@@ -733,6 +733,8 @@ translate B Category {Categoria}
 menuText B OprepFile "Arquivo" 0
 menuText B OprepFileText "Imprimir para arquivo texto..." 9
 menuText B OprepFileHtml "Imprimir para arquivo HTML..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText B OprepFileOptions "Opcoes..." 0
 menuText B OprepFileClose "Fechar janela de relatorio" 0
 menuText B OprepFavorites "Favoritos" 1 

@@ -727,6 +727,8 @@ translate R Category {Категория}
 menuText R OprepFile "Файл" 0
 menuText R OprepFileText "Печатать в текстовый файл..." 11
 menuText R OprepFileHtml "Печатать в HTML файл..." 11
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText R OprepFileOptions "Установки..." 0
 menuText R OprepFileClose "Закрыть окно дебютов" 0
 menuText R OprepFavorites "Избранные" 1

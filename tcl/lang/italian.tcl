@@ -731,6 +731,8 @@ translate I Category {Categoria}
 menuText I OprepFile "File" 0
 menuText I OprepFileText "Stampa in un file di testo..." 21
 menuText I OprepFileHtml "Stampa in un file HTML..." 18
+menuText I OprepFileLaTeX "Esporta per libro (LaTeX)..." 0
+menuText I OprepFileODT "Esporta per LibreOffice (ODT)..." 0
 menuText I OprepFileOptions "Opzioni..." 0
 menuText I OprepFileClose "Chiude la finestra del rapporto" 0
 menuText I OprepFavorites "Preferiti" 1
@@ -1661,3 +1663,7 @@ translate I BestMoveArrow "Indica mossa migliore"
 translate I NewLocalEngine "+ Nuovo motore ..."
 }
 # end of english.tcl
+translate I OprepFileMarkdown {Esporta con simboli scacchistici (Markdown)}
+translate I OprepFileLaTeX {Esporta per libro (LaTeX)}
+translate I OprepFileODT {Esporta per LibreOffice (ODT)}
+translate I ODTDesc {Formato ODT per LibreOffice/Word}

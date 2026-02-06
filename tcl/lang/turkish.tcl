@@ -725,6 +725,8 @@ translate T Category {Kategori}
 menuText T OprepFile "Dosya" 0
 menuText T OprepFileText "Metin Dosyasına Yazdır..." 9
 menuText T OprepFileHtml "HTML Dosyasına Yazdır..." 9
+menuText E OprepFileLaTeX "Export for Book (LaTeX)..." 0
+menuText E OprepFileODT "Export for LibreOffice (ODT)..." 0
 menuText T OprepFileOptions "Seçenekler..." 0
 menuText T OprepFileClose "Rapor Penceresini Kapat" 0
 menuText T OprepFavorites "Favoriler" 1
