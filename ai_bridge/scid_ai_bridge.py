@@ -825,8 +825,13 @@ def main():
         bridge.close()
         
         # Stampa analisi tecnica
-        print(format_analysis_for_scid(result, features))
+        analysis_text = format_analysis_for_scid(result, features)
+        print(analysis_text)
         print()
+        
+        # Aggiungi analisi testuale al result per il LLM
+        result['stockfish_analysis'] = analysis_text
+        result['features'] = features
         
         # Genera commento LLM
         print("📝 Generazione commento LLM...")

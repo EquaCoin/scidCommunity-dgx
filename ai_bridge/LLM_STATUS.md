@@ -32,7 +32,7 @@ Il **primo avvio** del modello 7B richiede tempo significativo per:
 Scarica Qwen 2.5 **3B** (2GB invece di 4.4GB):
 
 ```bash
-cd ~/llama.cpp/models
+cd ~/models
 wget https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q4_K_M.gguf
 ```
 
@@ -62,7 +62,7 @@ Per uso **avanzato**: Scarica anche il modello 3B per commenti più veloci:
 
 ```bash
 # Scarica modello 3B (opzionale, più veloce)
-cd ~/llama.cpp/models
+cd ~/models
 wget https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-GGUF/resolve/main/Qwen2.5-3B-Instruct-Q4_K_M.gguf
 ```
 

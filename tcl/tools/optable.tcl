@@ -1788,15 +1788,24 @@ proc ::optable::analyzeWithLLM {} {
     return
   }
   
-  # Chiedi quale modello usare
+  # Chiedi quale modello usare - TRIPLA SCELTA
   set model_choice [tk_dialog .llmModel "Seleziona Modello LLM" \
-      "Scegli il modello per l'analisi:\n\nQwen 7B = Veloce (consigliato)\nXortron = Qualità superiore (lento, 24GB)" \
-      "" 0 "Qwen 7B (Veloce)" "Xortron Q8 (Qualità)" "Annulla"]
+      "Scegli il modello per l'analisi:\n\n🚀 Qwen 32B = Bilanciato 20GB (Default)\n⭐ Xortron = Qualità max 24GB\n🧠 Nemotron 30B = NVIDIA Enterprise 22GB" \
+      "" 0 "Qwen 32B (Default)" "Xortron Q8" "Nemotron 30B" "Annulla"]
   
-  if {$model_choice == 2} { return }
+  if {$model_choice == 3} { return }
   
-  set model_keys {"qwen7b" "xortron"}
+  set model_keys {"qwen32b" "xortron" "nemotron30b"}
   set selected_model [lindex $model_keys $model_choice]
+  
+  # Timeout in base al modello
+  if {$selected_model == "xortron"} {
+    set llm_timeout 1200000  ;# 20 minuti per Xortron 24GB
+  } elseif {$selected_model == "nemotron30b"} {
+    set llm_timeout 1200000  ;# 20 minuti per Nemotron 30B (MoE)
+  } else {
+    set llm_timeout 600000   ;# 10 minuti per Qwen 32B
+  }
   
   busyCursor .
   
@@ -1805,9 +1814,11 @@ proc ::optable::analyzeWithLLM {} {
   
   # Mostra messaggio di attesa
   if {$selected_model == "xortron"} {
-    set wait_msg "Caricamento Xortron (24GB)...\nPuò richiedere 3-5 minuti al primo avvio."
+    set wait_msg "Analisi con Xortron (24GB)...\n\nPrimo avvio: 5-10 minuti\nSuccessivi: ~30 secondi\n\nAttendere..."
+  } elseif {$selected_model == "nemotron30b"} {
+    set wait_msg "Analisi con Nemotron 30B-A3B (22GB)...\n\nNVIDIA Enterprise MoE\nPrimo avvio: 5-10 minuti\nSuccessivi: ~30 secondi\n\nAttendere..."
   } else {
-    set wait_msg "Caricamento modello LLM...\nAttendere 30-60 secondi."
+    set wait_msg "Analisi con Qwen 32B (20GB)...\n\nPrimo avvio: 3-5 minuti\nSuccessivi: ~15 secondi\n\nAttendere..."
   }
   
   set waitWin .waitLLM
@@ -1835,8 +1846,46 @@ proc ::optable::analyzeWithLLM {} {
   
   if {$err != ""} {
     tk_messageBox -title "Scid: Errore LLM" -type ok -icon warning \
-        -message "Errore durante l'analisi LLM:\n$err\n\nVerifica che:\n1. llama.cpp sia compilato\n2. Modello Qwen GGUF sia disponibile"
+        -message "Errore durante l'analisi LLM:\n$err\n\nVerifica che:\n1. llama-server sia attivo sulla porta corretta\n2. Modello $selected_model sia disponibile\n3. Esegui: ./start_qwen32b.sh o ./add_nemotron_30b_gguf.sh"
     return
+  }
+  
+  # Estrai il commento LLM dal risultato (tutto dopo "COMMENTO DEL MAESTRO")
+  set commentary ""
+  set full_analysis $result
+  
+  # Cerca la sezione del commento (tutte le righe tra i separatori)
+  if {[regexp {COMMENTO DEL MAESTRO[^(]*\([^)]+\):\s*\n[─═]+\s*\n(.*?)(?:\n[─═]+|$)} $result -> commentary]} {
+    # Pulisci il commento
+    set commentary [string trim $commentary]
+  } elseif {[regexp {💬.*?\n[─═]+\s*\n(.*?)(?:\n[─═]+|$)} $result -> commentary]} {
+    set commentary [string trim $commentary]
+  } else {
+    # Fallback: cerca l'ultimo blocco di testo significativo
+    set lines [split $result "\n"]
+    set in_comment 0
+    set temp_comment ""
+    foreach line $lines {
+      set trim_line [string trim $line]
+      # Salta linee vuote e separatori
+      if {$trim_line eq "" || [string match "═*" $trim_line] || [string match "─*" $trim_line]} {
+        if {$in_comment && $temp_comment ne ""} {
+          # Potrebbe essere la fine del commento, continua a cercare
+        }
+        continue
+      }
+      # Se troviamo testo che sembra un commento (non header, non FEN)
+      if {![string match "Scid:*" $trim_line] && 
+          ![string match "rnbq*" $trim_line] &&
+          ![string match "*FEN*" $trim_line] &&
+          ![string match "*Engine*" $trim_line] &&
+          ![string match "*Hardware*" $trim_line] &&
+          ![string match "*Profondità*" $trim_line] &&
+          [string length $trim_line] > 20} {
+        set temp_comment $trim_line
+      }
+    }
+    set commentary $temp_comment
   }
   
   # Mostra risultato in finestra
@@ -1846,69 +1895,193 @@ proc ::optable::analyzeWithLLM {} {
   
   # Titolo in base al modello
   if {$selected_model == "xortron"} {
-    wm title $w "Scid: Analisi LLM - Xortron Q8 (24GB)"
-    set model_icon "🧠⚡"
-  } else {
-    wm title $w "Scid: Analisi LLM - Qwen 7B"
+    wm title $w "Scid: Commento LLM - Xortron Q8 (24GB)"
+    set model_icon "⭐"
+    set model_name "Xortron Q8"
+  } elseif {$selected_model == "nemotron30b"} {
+    wm title $w "Scid: Commento LLM - Nemotron 30B-A3B (22GB)"
     set model_icon "🧠"
+    set model_name "Nemotron 30B-A3B"
+  } else {
+    wm title $w "Scid: Commento LLM - Qwen 32B"
+    set model_icon "🚀"
+    set model_name "Qwen 2.5 32B"
   }
-  wm geometry $w 700x600
+  # Dimensioni base finestra (aumentate)
+  set win_width 850
+  set win_height 600
+  
+  # Calcola altezza necessaria in base al testo (stima: ~60 caratteri per riga)
+  set text_len [string length $commentary]
+  set est_lines [expr {max(8, min(20, $text_len / 60 + 2))}]
   
   # Frame principale
   ttk::frame $w.f
   pack $w.f -fill both -expand yes -padx 15 -pady 15
   
-  # Header
+  # Header con icona grande
   ttk::frame $w.f.header
   pack $w.f.header -fill x -pady 5
   
-  ttk::label $w.f.header.icon -text $model_icon -font {Arial 24}
-  pack $w.f.header.icon -side left -padx 5
+  ttk::label $w.f.header.icon -text $model_icon -font {Arial 32}
+  pack $w.f.header.icon -side left -padx 10
   
-  ttk::label $w.f.header.title -text "Analisi con Commento LLM" -font font_Bold
-  pack $w.f.header.title -side left -padx 5
+  ttk::frame $w.f.header.titles
+  pack $w.f.header.titles -side left -padx 5
+  
+  ttk::label $w.f.header.titles.main -text "Commento del Maestro" -font {Arial 14 bold}
+  pack $w.f.header.titles.main -anchor w
+  
+  ttk::label $w.f.header.titles.sub -text "Generato da $model_name" -font {Arial 10 italic}
+  pack $w.f.header.titles.sub -anchor w
+  
+  # Mostra FEN analizzata (per debug e verifica)
+  ttk::label $w.f.header.fen -text "FEN: $fen" -font {Courier 8} -foreground gray
+  pack $w.f.header.fen -anchor w -pady 2
   
   ttk::separator $w.f.sep1
   pack $w.f.sep1 -fill x -pady 10
   
-  # Area testo
-  frame $w.f.textarea
-  pack $w.f.textarea -fill both -expand yes
+  # Area commento LLM - GRANDE e ben visibile
+  ttk::frame $w.f.commentary
+  pack $w.f.commentary -fill both -expand yes -pady 10
   
-  text $w.f.textarea.text -wrap word -yscrollcommand "$w.f.textarea.scroll set" \
-      -font {Courier 10} -background white
-  ttk::scrollbar $w.f.textarea.scroll -command "$w.f.textarea.text yview"
-  pack $w.f.textarea.scroll -side right -fill y
-  pack $w.f.textarea.text -side left -fill both -expand yes
+  text $w.f.commentary.text -wrap word -yscrollcommand "$w.f.commentary.scroll set" \
+      -font {Arial 12} -background lightyellow -foreground black \
+      -height $est_lines -padx 15 -pady 15 \
+      -xscrollcommand "$w.f.commentary.xscroll set"
   
-  # Inserisci risultato
-  $w.f.textarea.text insert end $result
-  $w.f.textarea.text configure -state disabled
+  # Scrollbar orizzontale per sicurezza
+  ttk::scrollbar $w.f.commentary.xscroll -orient horizontal -command "$w.f.commentary.text xview"
+  pack $w.f.commentary.xscroll -side bottom -fill x
+  ttk::scrollbar $w.f.commentary.scroll -command "$w.f.commentary.text yview"
+  pack $w.f.commentary.scroll -side right -fill y
+  pack $w.f.commentary.text -side left -fill both -expand yes
+  
+  # Inserisci il commento LLM
+  $w.f.commentary.text insert end $commentary
+  $w.f.commentary.text configure -state disabled
   
   # Separator
   ttk::separator $w.f.sep2
   pack $w.f.sep2 -fill x -pady 10
   
-  # Bottoni
+  # Bottoni - dimensioni GRANDI per schermi 4K e alta risoluzione
   ttk::frame $w.f.buttons
-  pack $w.f.buttons -fill x -pady 5
+  pack $w.f.buttons -fill x -pady 15
   
-  ttk::button $w.f.buttons.copy -text "📋 Copia" \
-      -command "clipboard clear; clipboard append [list $result]; tk_messageBox -title {Scid} -message {Analisi copiata} -type ok -icon info"
-  pack $w.f.buttons.copy -side left -padx 5
+  # Stile per bottoni grandi
+  ttk::style configure Big.TButton -font {Arial 16} -padding {30 15}
   
-  ttk::button $w.f.buttons.close -text "Chiudi" -command "destroy $w"
-  pack $w.f.buttons.close -side right -padx 5
+  ttk::button $w.f.buttons.copy -text "📋 Copia Commento" -style Big.TButton \
+      -command "clipboard clear; clipboard append [list $commentary]; tk_messageBox -title {Scid} -message {Commento copiato} -type ok -icon info"
+  pack $w.f.buttons.copy -side left -padx 15 -pady 10 -ipadx 10 -ipady 8
+  
+  # Pulsante per vedere analisi completa
+  ttk::button $w.f.buttons.full -text "📊 Analisi Completa" -style Big.TButton \
+      -command "::optable::showFullAnalysis [list $full_analysis]"
+  pack $w.f.buttons.full -side left -padx 15 -pady 10 -ipadx 10 -ipady 8
+  
+  ttk::button $w.f.buttons.close -text "Chiudi" -style Big.TButton \
+      -command "destroy $w"
+  pack $w.f.buttons.close -side right -padx 15 -pady 10 -ipadx 10 -ipady 8
+  
+  # Centra finestra e mostra
+  wm withdraw $w
+  update idletasks
+  
+  # Calcola dimensione effettiva necessaria
+  set req_width [winfo reqwidth $w.f]
+  set req_height [winfo reqheight $w.f]
+  
+  # Usa la dimensione maggiore tra quella richiesta e quella minima
+  set final_width [expr {max($win_width, $req_width + 50)}]
+  set final_height [expr {max($win_height, $req_height + 50)}]
+  
+  # Limita altezza massima (80% dello schermo)
+  set screen_height [winfo screenheight $w]
+  set max_height [expr {int($screen_height * 0.8)}]
+  if {$final_height > $max_height} {
+    set final_height $max_height
+  }
+  
+  set x [expr {([winfo screenwidth $w] - $final_width) / 2}]
+  set y [expr {([winfo screenheight $w] - $final_height) / 2}]
+  wm geometry $w ${final_width}x${final_height}+$x+$y
+  wm deiconify $w
+  
+  # Permetti ridimensionamento
+  wm resizable $w 1 1
+  wm minsize $w 600 400
+  
+  raise $w
+}
+
+# showFullAnalysis:
+#   Mostra l'analisi completa (Stockfish + LLM) in una finestra separata
+#
+proc ::optable::showFullAnalysis {analysis_text} {
+  set w .fullAnalysis
+  if {[winfo exists $w]} { destroy $w }
+  toplevel $w
+  wm title $w "Scid: Analisi Completa (Stockfish + LLM)"
+  wm geometry $w 800x700
+  
+  # Frame principale
+  ttk::frame $w.f
+  pack $w.f -fill both -expand yes -padx 10 -pady 10
+  
+  # Header
+  ttk::label $w.f.header -text "📊 Analisi Completa" -font {Arial 14 bold}
+  pack $w.f.header -pady 5
+  
+  ttk::separator $w.f.sep1
+  pack $w.f.sep1 -fill x -pady 5
+  
+  # Area testo scorrevole
+  frame $w.f.textarea
+  pack $w.f.textarea -fill both -expand yes
+  
+  text $w.f.textarea.text -wrap word -yscrollcommand "$w.f.textarea.scroll set" \
+      -font {Courier 9} -background white -height 35
+  ttk::scrollbar $w.f.textarea.scroll -command "$w.f.textarea.text yview"
+  pack $w.f.textarea.scroll -side right -fill y
+  pack $w.f.textarea.text -side left -fill both -expand yes
+  
+  # Inserisci analisi (decodifica corretta)
+  $w.f.textarea.text insert end $analysis_text
+  
+  # Scrolla all'inizio del commento LLM (trovato cercando "COMMENTO")
+  set idx [$w.f.textarea.text search "COMMENTO DEL MAESTRO" 1.0]
+  if {$idx ne ""} {
+    $w.f.textarea.text see $idx
+  }
+  
+  $w.f.textarea.text configure -state disabled
+  
+  # Bottoni
+  ttk::separator $w.f.sep2
+  pack $w.f.sep2 -fill x -pady 10
+  
+  # Bottoni grandi per 4K
+  ttk::frame $w.f.buttons
+  pack $w.f.buttons -fill x -pady 15
+  
+  ttk::button $w.f.buttons.copy -text "📋 Copia Tutto" -style Big.TButton \
+      -command "clipboard clear; clipboard append [list $analysis_text]; tk_messageBox -title {Scid} -message {Analisi copiata} -type ok -icon info"
+  pack $w.f.buttons.copy -side left -padx 15 -pady 10 -ipadx 10 -ipady 8
+  
+  ttk::button $w.f.buttons.close -text "Chiudi" -style Big.TButton \
+      -command "destroy $w"
+  pack $w.f.buttons.close -side right -padx 15 -pady 10 -ipadx 10 -ipady 8
   
   # Centra finestra
   wm withdraw $w
   update idletasks
-  set x [expr {([winfo screenwidth $w] - 700) / 2}]
-  set y [expr {([winfo screenheight $w] - 600) / 2}]
+  set x [expr {([winfo screenwidth $w] - 800) / 2}]
+  set y [expr {([winfo screenheight $w] - 700) / 2}]
   wm geometry $w +$x+$y
   wm deiconify $w
-  
-  raise $w
 }
 
 # end of optable.tcl

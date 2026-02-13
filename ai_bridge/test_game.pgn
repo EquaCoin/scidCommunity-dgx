@@ -1,0 +1,14 @@
+[Event "Test Game"]
+[Site "DGX SPARK"]
+[Date "2026.02.06"]
+[Round "1"]
+[White "Player 1"]
+[Black "Player 2"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6
+8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. c4 c6 12. Nc3 Bb7 13. Bg5 h6 14. Bh4
+Re8 15. Qc2 Rc8 16. Rad1 Qc7 17. d5 c5 18. a3 Bc6 19. b4 cxb4 20. axb4 bxc4
+21. Bxc4 Nb6 22. Bxf6 Bxf6 23. Bxa6 Nxd5 24. exd5 Bxd5 25. Nxd5 Qxc2 26. Bxc8
+Rxc8 27. Rxe5 Qxc3 28. Rxd6 Be7 29. Rd7 Bf8 30. Rxf7 Kh8 31. Ree7 Bg5 32. Rxg7
+1-0

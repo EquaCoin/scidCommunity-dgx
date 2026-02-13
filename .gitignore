@@ -1,28 +1,29 @@
-# Scid Community DGX - Gitignore
+# ScidCommunity DGX - GitIgnore
 
 # Build artifacts
 *.o
 *.a
 *.so
-*.obj
-*.lib
 *.dll
-*.exe
-
-# Build directories
 bin/
 build/
-_build/
-cmake-build-*/
+obj/
+Debug/
+Release/
 
-# Scid specific
-*.si4
-*.si5
-*.sg4
-*.sg5
-*.sn4
-*.sn5
-.scid*
+# Compiled binaries
+scidCommunity
+scid
+scidlet
+scidt
+pgnfix
+pgnscid
+scidpgn
+copydata
+
+# Tcl/Tk temporary files
+*.tbc
+*.tm_
 
 # Python
 __pycache__/
@@ -30,61 +31,136 @@ __pycache__/
 *$py.class
 *.so
 .Python
-scid-ai-env/
-env/
-venv/
-ENV/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
+dist/
+build/
 *.egg
 
-# AI Bridge output
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# Model files (large binaries - should be in ~/models not in repo)
+*.gguf
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
+*.h5
+*.mlmodel
+
+# Chess database files (large)
+*.si4
+*.sg4
+*.sn4
+*.si5
+*.sg5
+*.sn5
+*.scid
+*.zip
+
+# PGN files (unless small examples)
+*.pgn
+!data/*.pgn
+!test*.pgn
+
+# Book files (large)
+books/*.bin
+!books/README*
+
+# LaTeX temporary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.pdfsync
+*.bbl
+*.blg
+*.idx
+*.ilg
+*.ind
+
+# Output PDFs (large)
 ai_bridge/book_output/*.pdf
 ai_bridge/book_output/*.tex
-ai_bridge/book_output/*.aux
-ai_bridge/book_output/*.log
-ai_bridge/book_output/*.out
-ai_bridge/book_output/*.toc
-ai_bridge/__pycache__/
-ai_bridge/*.pyc
+*.pdf
+!docs/**/*.pdf
+!libro.pdf
 
-# Temp files
-/tmp/
-*.tmp
+# Log files
 *.log
+*.log.*
+*.debug
+
+# Temporary files
+*.tmp
+*.temp
 *.swp
 *.swo
 *~
 .DS_Store
+Thumbs.db
 
-# IDE
+# IDE and editor files
 .vscode/
 .idea/
 *.sublime-*
+*.code-workspace
+.project
+.cproject
+.settings/
 
-# User data (non commit database)
-*.pgn
-*.cbv
-*.icc
-*.icm
-*.si5.bak
+# Backup files
+*.bak
+*.backup
+*.orig
 
-# Documentation build
-*.pdf
-!ai_bridge/book_output/libro_gambetti_simple.pdf
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile.cmake
 
-# Test outputs
-*.analysis.txt
-test_*.pgn
+# Testing
+test_output/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Personal configuration (may contain paths)
+# Uncomment if you want to ignore personal configs
+# scid.conf
+# ~/.scid/
+
+# Local notes (not for repo)
+TODO_LOCAL.md
+NOTES.md
+PRIVATE/
+
+# Large archive files
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.zip
+*.7z
+*.rar
+!scidCommunity-dgx-*.tar.gz
+
+# Database dumps
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# Session files
+*.session
+*.state

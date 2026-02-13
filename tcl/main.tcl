@@ -1428,58 +1428,69 @@ proc setToolbarTooltips { tb } {
 	headersearch SearchHeader materialsearch SearchMaterial
 	switcher WindowsSwitcher glist WindowsGList pgn WindowsPGN tmt WindowsTmt
 	maint WindowsMaint eco WindowsECO tree WindowsTree crosstab ToolsCross
-	engine ToolsAnalysis } {
-	::utils::tooltip::Set $tb.$b $::helpMessage($::language,$m)
+	engine ToolsAnalysis llm ToolsLLMComment } {
+	# Verifica che il bottone esista prima di impostare il tooltip
+	if {[winfo exists $tb.$b]} {
+	    ::utils::tooltip::Set $tb.$b $::helpMessage($::language,$m)
+	}
     }
 }
 
 proc InitToolbar {{tb}} {
+	# Stile per bottoni toolbar ENORMI (per schermi 4K)
+	# Padding massimo per rendere i bottoni ben visibili
+	set tb_pad {48 32}
+	
 	ttk::frame $tb -relief raised -border 1
-	ttk::button $tb.newdb -image tb_newdb -command ::file::New -padding {2 0}
-	ttk::button .main.tb.open -image tb_open -command ::file::Open -padding {2 0}
-	ttk::button .main.tb.save -image tb_save  -padding {2 0} -command {
+	
+	# Bottone IA (LLM) - PRIMO a sinistra
+	button $tb.llm -text "IA" -command ::optable::analyzeWithLLM \
+		-bg "#4CAF50" -fg white -font {Arial 20 bold} -padx 20 -pady 10
+	# Spazio dopo IA
+	ttk::frame $tb.space0 -width 16
+	
+	ttk::button $tb.newdb -image tb_newdb -command ::file::New -padding $tb_pad
+	ttk::button .main.tb.open -image tb_open -command ::file::Open -padding $tb_pad
+	ttk::button .main.tb.save -image tb_save -padding $tb_pad -command {
 	  if {[sc_game number] != 0} {
-		#busyCursor .
 		gameReplace
-		# catch {.save.buttons.save invoke}
-		#unbusyCursor .
 	  } else {
 		gameAdd
 	  }
 	}
-	ttk::button .main.tb.closedb -image tb_closedb -command ::file::Close -padding {2 0}
-	ttk::button .main.tb.finder -image tb_finder -command ::file::finder::Open -padding {2 0}
-	ttk::menubutton .main.tb.bkm -image tb_bkm -menu .main.tb.bkm.menu -padding {2 0}
+	ttk::button .main.tb.closedb -image tb_closedb -command ::file::Close -padding $tb_pad
+	ttk::button .main.tb.finder -image tb_finder -command ::file::finder::Open -padding $tb_pad
+	ttk::menubutton .main.tb.bkm -image tb_bkm -menu .main.tb.bkm.menu -padding $tb_pad
 	menu .main.tb.bkm.menu
 	::bookmarks::RefreshMenu .main.tb.bkm.menu
 
-	ttk::frame .main.tb.space1 -width 4
-	ttk::button .main.tb.newgame -image tb_newgame -command ::game::Clear -padding {2 0}
-	ttk::button .main.tb.copy -image tb_copy -command ::gameAddToClipbase -padding {2 0}
+	ttk::frame .main.tb.space1 -width 16
+	ttk::button .main.tb.newgame -image tb_newgame -command ::game::Clear -padding $tb_pad
+	ttk::button .main.tb.copy -image tb_copy -command ::gameAddToClipbase -padding $tb_pad
 	ttk::button .main.tb.paste -image tb_paste \
-		-command {catch {sc_clipbase paste}; updateBoard -pgn} -padding {2 0}
-	ttk::frame .main.tb.space2 -width 4
-	ttk::button .main.tb.gprev -image tb_gprev -command {::game::LoadNextPrev previous} -padding {2 0}
-	ttk::button .main.tb.gnext -image tb_gnext -command {::game::LoadNextPrev next} -padding {2 0}
-	ttk::frame .main.tb.space3 -width 4
-	ttk::button .main.tb.boardsearch -image tb_boardsearch -command ::search::board -padding {2 0}
-	ttk::button .main.tb.headersearch -image tb_headersearch -command ::search::header -padding {2 0}
-	ttk::button .main.tb.materialsearch -image tb_materialsearch -command ::search::material -padding {2 0}
-	ttk::frame .main.tb.space4 -width 4
-	ttk::button .main.tb.switcher -image tb_switcher -command ::windows::switcher::Open -padding {2 0}
-	ttk::button .main.tb.glist -image tb_glist -command ::windows::gamelist::Open -padding {2 0}
-	ttk::button .main.tb.pgn -image tb_pgn -command ::pgn::OpenClose -padding {2 0}
-	ttk::button .main.tb.tmt -image tb_tmt -command ::tourney::toggle -padding {2 0}
-	ttk::button .main.tb.maint -image tb_maint -command ::maint::OpenClose -padding {2 0}
-	ttk::button .main.tb.eco -image tb_eco -command ::windows::eco::OpenClose -padding {2 0}
-	ttk::button .main.tb.tree -image tb_tree -command ::tree::make -padding {2 0}
-	ttk::button .main.tb.crosstab -image tb_crosstab -command ::crosstab::OpenClose -padding {2 0}
-	ttk::button .main.tb.engine -image tb_engine -command ::enginewin::Open -padding {2 0}
-	ttk::button .main.tb.help -image tb_help -command {helpWindow Index} -padding {2 0}
+		-command {catch {sc_clipbase paste}; updateBoard -pgn} -padding $tb_pad
+	ttk::frame .main.tb.space2 -width 16
+	ttk::button .main.tb.gprev -image tb_gprev -command {::game::LoadNextPrev previous} -padding $tb_pad
+	ttk::button .main.tb.gnext -image tb_gnext -command {::game::LoadNextPrev next} -padding $tb_pad
+	ttk::frame .main.tb.space3 -width 16
+	ttk::button .main.tb.boardsearch -image tb_boardsearch -command ::search::board -padding $tb_pad
+	ttk::button .main.tb.headersearch -image tb_headersearch -command ::search::header -padding $tb_pad
+	ttk::button .main.tb.materialsearch -image tb_materialsearch -command ::search::material -padding $tb_pad
+	ttk::frame .main.tb.space4 -width 16
+	ttk::button .main.tb.switcher -image tb_switcher -command ::windows::switcher::Open -padding $tb_pad
+	ttk::button .main.tb.glist -image tb_glist -command ::windows::gamelist::Open -padding $tb_pad
+	ttk::button .main.tb.pgn -image tb_pgn -command ::pgn::OpenClose -padding $tb_pad
+	ttk::button .main.tb.tmt -image tb_tmt -command ::tourney::toggle -padding $tb_pad
+	ttk::button .main.tb.maint -image tb_maint -command ::maint::OpenClose -padding $tb_pad
+	ttk::button .main.tb.eco -image tb_eco -command ::windows::eco::OpenClose -padding $tb_pad
+	ttk::button .main.tb.tree -image tb_tree -command ::tree::make -padding $tb_pad
+	ttk::button .main.tb.crosstab -image tb_crosstab -command ::crosstab::OpenClose -padding $tb_pad
+	ttk::button .main.tb.engine -image tb_engine -command ::enginewin::Open -padding $tb_pad
+	ttk::button .main.tb.help -image tb_help -command {helpWindow Index} -padding $tb_pad
 
 	foreach i {newdb open save closedb finder bkm newgame copy paste gprev gnext \
 		  boardsearch headersearch materialsearch \
-		  switcher glist pgn tmt maint eco tree crosstab engine help} {
+		  switcher glist pgn tmt maint eco tree crosstab engine llm help} {
 	  .main.tb.$i configure -takefocus 0
 	}
 
@@ -1514,9 +1525,11 @@ proc ConfigToolbar { w } {
   set col 0
   set row 0
   foreach i {newdb open closedb finder save bkm row gprev gnext row newgame copy paste row boardsearch headersearch \
-		 materialsearch row switcher glist pgn tmt maint eco tree crosstab engine } {
+		 materialsearch row switcher glist pgn tmt maint eco tree crosstab engine llm} {
       if { $i eq "row" } { incr row; set col 0 } else {
-	  ttk::button $w.f.$i -image tb_$i -command "toggleToolbarButton $w.f $i"
+          # Usa tb_engine per llm, altrimenti tb_$i
+          set img [expr {$i eq "llm" ? "tb_engine" : "tb_$i"}]
+	  ttk::button $w.f.$i -image $img -command "toggleToolbarButton $w.f $i"
 	  if { $::toolbar_temp($i) } { $w.f.$i state pressed }
 	  grid $w.f.$i -row $row -column $col -sticky news -padx 4 -pady "0 8"
 	  incr col
@@ -1534,6 +1547,15 @@ proc ConfigToolbar { w } {
 proc redrawToolbar {} {
   foreach i [winfo children .main.tb] { pack forget $i }
   set seenAny 0
+  
+  # Bottone LLM (IA) - SEMPRE per primo a sinistra
+  if {$::toolbar_state(llm)} {
+    set seenAny 1
+    pack .main.tb.llm -side left -pady 1 -padx 5 -ipadx 0 -ipady 0
+    # Spazio dopo IA
+    pack .main.tb.space0 -side left
+  }
+  
   set seen 0
   foreach i {newdb open closedb finder save bkm} {
     if {$::toolbar_state($i)} {

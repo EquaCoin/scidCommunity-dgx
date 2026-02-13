@@ -31,7 +31,7 @@ proc InitDefaultToolbar {} {
     finder 0 bkm 0 gprev 0 gnext 0
     newgame 0 copy 0 paste 0
     boardsearch 0 headersearch 0 materialsearch 0
-    switcher 0 glist 0 pgn 0 tmt 0 maint 0 eco 0 tree 0 crosstab 0 engine 0
+    switcher 0 glist 0 pgn 0 tmt 0 maint 0 eco 0 tree 0 crosstab 0 engine 0 llm 0
   } {
     set ::toolbar_state($tbicon) $status
   }

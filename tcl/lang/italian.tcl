@@ -157,6 +157,8 @@ menuText I ToolsFilterGraph "Grafici relativi" 3 \
 menuText I ToolsAbsFilterGraph "Grafici assoluti" 13 {Apre/chiude la finestra dei grafici sul filtro con valori assoluti}
 menuText I ToolsOpReport "Rapporto di apertura" 0 \
   {Genera un rapporto di apertura per l'attuale posizione}
+menuText I ToolsLLMComment "Commento AI (LLM)" 0 \
+  {Genera un commento scacchistico con intelligenza artificiale}
 menuText I ToolsOpenBaseAsTree "Apri come albero..." 1   {Apre un database nella finestra per l'albero}
 menuText I ToolsOpenRecentBaseAsTree "Apri recente come albero" 2   {Apre un database recente nella finestra per l'albero}
 menuText I ToolsTracker "Dislocazione dei pezzi"  0 {Apre/chiude la finestra con la traccia sulla dislocazione dei pezzi}

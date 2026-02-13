@@ -18,10 +18,10 @@ Modello bilanciato tra qualità e velocità:
 
 ```bash
 # Crea directory modelli
-mkdir -p ~/llama.cpp/models
+mkdir -p ~/models
 
 # Download Qwen 2.5 7B Instruct (Q4_K_M = bilanciato)
-cd ~/llama.cpp/models
+cd ~/models
 wget https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/main/qwen2.5-7b-instruct-q4_k_m.gguf
 
 # Oppure usa curl
@@ -40,7 +40,7 @@ curl -L -o qwen2.5-7b-instruct-q4_k_m.gguf \
 Per sistemi con meno RAM:
 
 ```bash
-cd ~/llama.cpp/models
+cd ~/models
 wget https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf
 ```
 
@@ -55,7 +55,7 @@ wget https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3
 Per DGX SPARK con 128GB RAM:
 
 ```bash
-cd ~/llama.cpp/models
+cd ~/models
 wget https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/resolve/main/qwen2.5-14b-instruct-q4_k_m.gguf
 ```
 
@@ -72,7 +72,7 @@ wget https://huggingface.co/Qwen/Qwen2.5-14B-Instruct-GGUF/resolve/main/qwen2.5-
 ### 1. Verifica Download
 
 ```bash
-ls -lh ~/llama.cpp/models/*.gguf
+ls -lh ~/models/*.gguf
 ```
 
 Dovresti vedere:
@@ -93,7 +93,7 @@ cd ~/llama.cpp
 ### 3. Integrazione Automatica
 
 Il codice Python cerca automaticamente i modelli in:
-1. `~/llama.cpp/models/*.gguf`
+1. `~/models/*.gguf`
 2. `~/models/*.gguf`
 3. `~/.local/share/models/*.gguf`
 
@@ -116,7 +116,7 @@ Il codice Python cerca automaticamente i modelli in:
 ### "Modello non trovato"
 ```bash
 # Verifica path
-ls ~/llama.cpp/models/
+ls ~/models/
 
 # Se vuoto, scarica come indicato sopra
 ```

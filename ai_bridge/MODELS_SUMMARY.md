@@ -59,7 +59,7 @@ python3 scid_ai_bridge.py commentary "rnbq..." 20 xortron
 ## 📁 Percorsi
 
 ```
-~/llama.cpp/models/
+~/models/
 ├── Qwen2.5-7B-Instruct-Q4_K_M.gguf  (4.4 GB)
 ├── Qwen2.5-3B-Instruct-Q4_K_M.gguf  (2 GB - in download)
 └── Xortron_GGUF_Q8.gguf              (24 GB)

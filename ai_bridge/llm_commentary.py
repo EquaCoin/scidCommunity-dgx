@@ -1,32 +1,42 @@
-#!/usr/bin/env python3
-"""
-LLM Commentary Generator - Generatore commenti linguaggio naturale per Scid
-
-Usa Qwen (via llama.cpp) per generare commenti scacchistici in italiano/inglese
-basati sull'analisi Stockfish.
-
-Requisiti:
-- llama.cpp compilato
-- Modello Qwen in formato GGUF (o altro modello compatibile)
-"""
-
+# Nuovo file con prompt migliorato
 import subprocess
 import json
 import os
 import sys
+import time
+import urllib.request
+import urllib.error
+import signal
+import re
 from typing import Dict, Optional
+
+try:
+    import chess
+    CHESS_AVAILABLE = True
+except ImportError:
+    CHESS_AVAILABLE = False
 
 
 class LLMCommentaryGenerator:
-    """
-    Generatore commenti scacchistici usando LLM locale.
-    Supporta Qwen (default) e Xortron (opzionale).
-    """
+    """Generatore commenti scacchistici usando LLM locale via llama-server."""
     
-    # Modelli disponibili
     AVAILABLE_MODELS = {
+        "nemotron30b": {
+            "name": "Nemotron-3-Nano-30B-A3B (NVIDIA)",
+            "file": "NVIDIA-Nemotron-3-Nano-30B-A3B-Q4_K_M.gguf",
+            "size": "22GB",
+            "speed": "Medio",
+            "quality": "Eccellente (NVIDIA Enterprise MoE)"
+        },
+        "qwen32b": {
+            "name": "Qwen 2.5 32B (Default)",
+            "file": "Qwen2.5-32B-Instruct-Q4_K_M.gguf",
+            "size": "19GB",
+            "speed": "Medio",
+            "quality": "Eccellente ⭐"
+        },
         "qwen7b": {
-            "name": "Qwen 2.5 7B",
+            "name": "Qwen 2.5 7B (Leggero)",
             "file": "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
             "size": "4.4GB",
             "speed": "Veloce",
@@ -48,20 +58,23 @@ class LLMCommentaryGenerator:
         }
     }
     
-    def __init__(self, 
-                 llama_cpp_path: str = "/home/aintel/llama.cpp/build/bin/llama-cli",
-                 model_path: Optional[str] = None,
-                 model_key: str = "auto"):
-        """
-        Inizializza il generatore commenti LLM.
-        
-        Args:
-            llama_cpp_path: Percorso a llama-cli
-            model_path: Percorso specifico al modello GGUF (opzionale)
-            model_key: Chiave modello (qwen7b, qwen3b, xortron, auto)
-        """
+    # Porte per i diversi modelli (server multipli in parallelo)
+    MODEL_PORTS = {
+        "qwen32b": 8081,
+        "qwen7b": 8081,
+        "qwen3b": 8081,
+        "xortron": 8082,
+        "nemotron30b": 8083
+    }
+    
+    def __init__(self, llama_cpp_path: str = "/home/aintel/Downloads/llama.cpp/build/bin",
+                 model_path: Optional[str] = None, model_key: str = "auto",
+                 debug: bool = False):
         self.llama_cpp_path = llama_cpp_path
+        self.llama_server = os.path.join(llama_cpp_path, "llama-server")
         self.model_key = model_key
+        self.server_process = None
+        self.debug = debug  # Flag per mostrare output raw (incl. thinking)
         
         if model_path:
             self.model_path = model_path
@@ -69,187 +82,192 @@ class LLMCommentaryGenerator:
             self.model_path = self._find_default_model()
         else:
             self.model_path = self._get_model_by_key(model_key)
-            
+        
+        # Determina la porta in base al modello
+        self.server_port = self.MODEL_PORTS.get(self.model_key, 8081)
+        
         self.available = self._check_availability()
     
+    @staticmethod
+    def list_available_models():
+        available = {}
+        models_dirs = ["/home/aintel/models", "./models", "."]
+        for key, info in LLMCommentaryGenerator.AVAILABLE_MODELS.items():
+            model_file = info["file"]
+            model_path = None
+            exists = False
+            for models_dir in models_dirs:
+                test_path = os.path.join(models_dir, model_file)
+                if os.path.exists(test_path):
+                    model_path = test_path
+                    exists = True
+                    break
+            available[key] = {
+                "name": info["name"],
+                "size": info["size"],
+                "speed": info["speed"],
+                "quality": info["quality"],
+                "available": exists,
+                "path": model_path
+            }
+        return available
+    
     def _get_model_by_key(self, key: str) -> Optional[str]:
-        """Ottiene il percorso del modello dalla chiave."""
         if key in self.AVAILABLE_MODELS:
             model_file = self.AVAILABLE_MODELS[key]["file"]
-            search_paths = [
-                "/home/aintel/llama.cpp/models",
-                "/home/aintel/models",
-                os.path.expanduser("~/.local/share/models"),
-            ]
-            for path in search_paths:
+            for path in ["/home/aintel/models", "./models", "."]:
                 full_path = os.path.join(path, model_file)
                 if os.path.exists(full_path):
                     return full_path
         return None
     
-    @classmethod
-    def list_available_models(cls) -> Dict:
-        """Restituisce i modelli disponibili nel sistema."""
-        available = {}
-        search_paths = [
-            "/home/aintel/llama.cpp/models",
-            "/home/aintel/models",
-        ]
-        
-        for key, info in cls.AVAILABLE_MODELS.items():
-            found = False
-            for path in search_paths:
-                full_path = os.path.join(path, info["file"])
-                if os.path.exists(full_path):
-                    size_gb = os.path.getsize(full_path) / (1024**3)
-                    available[key] = {
-                        **info,
-                        "path": full_path,
-                        "actual_size_gb": round(size_gb, 1)
-                    }
-                    found = True
-                    break
-            if not found:
-                available[key] = {
-                    **info,
-                    "path": None,
-                    "status": "Non installato"
-                }
-        
-        return available
-        
     def _find_default_model(self) -> Optional[str]:
-        """
-        Trova il modello GGUF migliore disponibile.
-        Priorità: Qwen 7B > Qwen 3B > Xortron > altro
-        """
-        search_paths = [
-            "/home/aintel/llama.cpp/models",
-            "/home/aintel/models",
-            os.path.expanduser("~/.local/share/models"),
-        ]
-        
-        # Ordine di priorità
-        priority_files = [
-            "Qwen2.5-7B-Instruct-Q4_K_M.gguf",  # Default consigliato
-            "Qwen2.5-3B-Instruct-Q4_K_M.gguf",  # Fallback veloce
-            "Xortron_GGUF_Q8.gguf",              # Qualità max (lento)
-        ]
-        
-        for path in search_paths:
-            if os.path.exists(path):
-                # Cerca in ordine di priorità
-                for model_file in priority_files:
-                    full_path = os.path.join(path, model_file)
-                    if os.path.exists(full_path) and os.path.getsize(full_path) > 1_000_000_000:
-                        return full_path
-                
-                # Se non trova i preferiti, cerca qualsiasi modello valido
-                candidates = []
-                for file in os.listdir(path):
-                    if file.endswith('.gguf') and 'vocab' not in file.lower():
-                        full_path = os.path.join(path, file)
-                        size = os.path.getsize(full_path)
-                        if size > 1_000_000_000:  # Almeno 1GB
-                            candidates.append((full_path, size))
-                
-                # Prendi il più grande
-                if candidates:
-                    candidates.sort(key=lambda x: x[1], reverse=True)
-                    return candidates[0][0]
-        
+        # Preferisci qwen32b se disponibile, altrimenti fallback
+        for key in ["qwen32b", "qwen7b", "qwen3b", "xortron"]:  # qwen32b = default  # qwen32b = default
+            path = self._get_model_by_key(key)
+            if path:
+                self.model_key = key
+                return path
         return None
     
     def _check_availability(self) -> bool:
-        """Verifica se llama.cpp e il modello sono disponibili."""
-        if not os.path.exists(self.llama_cpp_path):
-            print(f"❌ llama-cli non trovato: {self.llama_cpp_path}")
+        if not os.path.exists(self.llama_server):
+            print(f"llama-server non trovato: {self.llama_server}")
             return False
-        
         if not self.model_path:
-            print("❌ Nessun modello GGUF trovato")
-            print("   Scarica un modello Qwen GGUF da: https://huggingface.co/models")
+            print("Nessun modello trovato")
             return False
-        
-        if not os.path.exists(self.model_path):
-            print(f"❌ Modello non trovato: {self.model_path}")
-            return False
-        
-        print(f"✅ LLM Commentary pronto")
-        print(f"   Modello: {os.path.basename(self.model_path)}")
         return True
     
-    def generate_commentary(self, position_data: Dict) -> str:
-        """
-        Genera commento in linguaggio naturale per la posizione.
+    def start_server(self) -> bool:
+        if not self.available:
+            return False
+        if self._is_server_running():
+            print("   llama-server già attivo")
+            return True
         
-        Args:
-            position_data: Dizionario con analisi Stockfish
-            
-        Returns:
-            Commento in linguaggio naturale
-        """
+        print("   Avvio llama-server...")
+        chat_template = "chatml" if 'qwen' in self.model_path.lower() else "llama3"
+        
+        cmd = [
+            self.llama_server, "-m", self.model_path,
+            "--port", str(self.server_port), "--threads", "8",
+            "-ngl", "9999", "--chat-template", chat_template, "--timeout", "300"
+        ]
+        
+        try:
+            self.server_process = subprocess.Popen(
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True
+            )
+            for i in range(600):
+                if self._is_server_running():
+                    print("   Server pronto!")
+                    return True
+                time.sleep(1)
+            print("   Timeout avvio server")
+            return False
+        except Exception as e:
+            print(f"   Errore: {e}")
+            return False
+    
+    def _is_server_running(self) -> bool:
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{self.server_port}/health", method='GET')
+            with urllib.request.urlopen(req, timeout=2) as response:
+                return response.status == 200
+        except:
+            return False
+    
+    def stop_server(self):
+        if self.server_process:
+            try:
+                self.server_process.terminate()
+                self.server_process.wait(timeout=5)
+            except:
+                self.server_process.kill()
+            self.server_process = None
+    
+    def generate_commentary(self, position_data: Dict) -> str:
         if not self.available:
             return self._fallback_commentary(position_data)
         
-        # Costruisci prompt
-        prompt = self._build_prompt(position_data)
+        if not self.start_server():
+            return self._fallback_commentary(position_data)
         
         try:
-            # Esegui llama.cpp
-            # Messaggio per modelli grandi
-            is_xortron = 'xortron' in self.model_path.lower()
+            prompt = self._build_prompt(position_data)
             
-            cmd = [
-                self.llama_cpp_path,
-                "-m", self.model_path,
-                "-p", prompt,
-                "-n", "150",           # Max 150 token (ridotto per velocità)
-                "--temp", "0.7",       # Temperatura creatività
-                "--top-p", "0.9",      # Nucleus sampling
-                "--top-k", "40",       # Limita scelte per velocità
-                "--no-display-prompt", # Non mostrare prompt in output
-                "--batch-size", "512", # Batch size ottimizzato
-                "--threads", "8",      # Usa più threads (DGX ha molte core)
-            ]
+            payload = {
+                "prompt": prompt, "n_predict": 400, "temperature": 0.7,
+                "top_p": 0.9, "top_k": 40, "repeat_penalty": 1.1, "stream": False
+            }
             
-            # Timeout dinamico in base al modello
-            if is_xortron:
-                timeout_sec = 600  # 10 minuti per Xortron 24GB
-                print(f"   ⏳ Caricamento Xortron (24GB) in corso... ~3-5 minuti")
-            else:
-                timeout_sec = 180  # 3 minuti per Qwen 7B
+            print("   Generazione commento...")
             
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=timeout_sec
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{self.server_port}/completion",
+                data=json.dumps(payload).encode('utf-8'),
+                headers={'Content-Type': 'application/json'}, method='POST'
             )
             
-            if result.returncode == 0:
-                commentary = result.stdout.strip()
-                # Pulisci output
-                commentary = self._clean_output(commentary)
-                return commentary
-            else:
-                print(f"⚠️ Errore LLM: {result.stderr}")
-                return self._fallback_commentary(position_data)
-                
-        except subprocess.TimeoutExpired:
-            print("⚠️ Timeout LLM, uso fallback")
-            return self._fallback_commentary(position_data)
+            with urllib.request.urlopen(req, timeout=60) as response:
+                if response.status == 200:
+                    result = json.loads(response.read().decode('utf-8'))
+                    commentary = result.get("content", "").strip()
+                    
+                    # Debug mode: salva su file e opzionalmente mostra raw
+                    if self.debug:
+                        # Salva sempre su log
+                        with open('/tmp/nemotron_debug.log', 'a') as f:
+                            f.write(f"\n{'='*60}\n")
+                            f.write(f"MODEL: {self.model_key} | PORT: {self.server_port}\n")
+                            f.write(f"FEN: {position_data.get('fen', 'N/A')}\n")
+                            f.write(f"RAW OUTPUT:\n{commentary}\n")
+                            f.write(f"{'='*60}\n")
+                        # Per Nemotron, mostra anche separatore nel output
+                        if self.model_key == "nemotron30b":
+                            cleaned = self._clean_output(commentary)
+                            return f"=== RAW (with thinking) ===\n{commentary}\n\n=== FILTERED ===\n{cleaned}"
+                    
+                    return self._clean_output(commentary)
+                else:
+                    return self._fallback_commentary(position_data)
+                    
         except Exception as e:
-            print(f"⚠️ Errore LLM: {e}")
+            print(f"Errore: {e}")
             return self._fallback_commentary(position_data)
     
+    def _determine_game_phase(self, fen: str) -> str:
+        if not CHESS_AVAILABLE or not fen:
+            return "mediogioco"
+        try:
+            board = chess.Board(fen)
+            queens = len(board.pieces(chess.QUEEN, chess.WHITE)) + len(board.pieces(chess.QUEEN, chess.BLACK))
+            rooks = len(board.pieces(chess.ROOK, chess.WHITE)) + len(board.pieces(chess.ROOK, chess.BLACK))
+            if queens == 2 and rooks == 4:
+                return "apertura"
+            elif queens == 0 or (rooks <= 2):
+                return "finale"
+            else:
+                return "mediogioco"
+        except:
+            return "mediogioco"
+    
     def _build_prompt(self, position_data: Dict) -> str:
-        """Costruisce il prompt per il LLM."""
-        
         fen = position_data.get('fen', '')
         score = position_data.get('score', '0.00')
         pv = position_data.get('pv', '')
         is_mate = position_data.get('is_mate', False)
+        mate_in = position_data.get('mate_in', None)
+        
+        # Crea rappresentazione ASCII
+        board_visual = ""
+        if CHESS_AVAILABLE and fen:
+            try:
+                board = chess.Board(fen)
+                board_visual = str(board)
+            except:
+                pass
         
         # Determina chi sta meglio
         try:
@@ -267,115 +285,203 @@ class LLMCommentaryGenerator:
             else:
                 advantage = "posizione bilanciata"
         except:
-            advantage = "valutazione incerta"
+            advantage = "posizione in analisi"
         
-        prompt = f"""Sei un Maestro di Scacchi esperto che commenta posizioni scacchistiche in italiano.
-Analizza questa posizione e fornisci un commento breve (2-3 frasi) in italiano.
+        to_move = "Bianco" if " w " in fen else "Nero"
+        phase = self._determine_game_phase(fen)
+        
+        # Tono basato sulla fase
+        if is_mate:
+            tone_guide = "DRMATICO: Questa è la mossa decisiva!"
+        elif phase == "apertura":
+            tone_guide = "Costruttivo: pazienza e sviluppo."
+        elif phase == "mediogioco":
+            tone_guide = "Tattico: cerca combinazioni!"
+        else:
+            tone_guide = "Tecnico: precisione assoluta."
+        
+        # Interpreta la valutazione
+        try:
+            s = float(score)
+            if abs(s) < 0.3:
+                score_interp = "Partita equilibrata."
+            elif abs(s) < 1.0:
+                score_interp = f"Leggero vantaggio {'bianco' if s > 0 else 'nero'}."
+            elif abs(s) < 2.0:
+                score_interp = f"Vantaggio {'bianco' if s > 0 else 'nero'} solido."
+            else:
+                score_interp = f"Vantaggio {'bianco' if s > 0 else 'nero'} decisivo!"
+        except:
+            score_interp = "Valutazione in corso."
+        
+        # PV è già in formato SAN leggibile
+        pv_readable = pv if pv else "N/A"
+        
+        # Avviso matto
+        mate_warning = f"ATTENZIONE MATTO: In {mate_in} mosse!" if is_mate and mate_in else ""
+        
+        # Costruzione prompt - usa template specifico per Nemotron
+        if self.model_key == "nemotron30b":
+            # Prompt per Nemotron - diretto, con esempio, niente meta-commentary
+            prompt_text = f"""You are an Italian Chess Master commenting on a game.
 
-DATI TECNICI:
-- Posizione FEN: {fen}
-- Valutazione: {score} pedoni
-- Vantaggio: {advantage}
-- Linea principale: {pv}
+Position: {to_move} to move, evaluation {score}
+Best move sequence: {pv_readable}
 
-Commenta come se stessi spiegando a uno studente di scacchi:
-- Cosa è importante in questa posizione
-- Quali sono i piani per entrambi i colori
-- Eventuali minacce tattiche
+Write only the commentary itself. Do NOT explain what you're doing. Do NOT repeat these instructions. Just write the commentary in Italian.
 
-Commento:"""
-        
-        return prompt
-    
-    def _clean_output(self, output: str) -> str:
-        """Pulisce l'output del LLM."""
-        # Rimuovi eventuali ripetizioni del prompt
-        lines = output.split('\n')
-        
-        # Trova dove inizia il vero commento (dopo "Commento:")
-        commentary_lines = []
-        found_start = False
-        
-        for line in lines:
-            if 'Commento:' in line:
-                found_start = True
-                # Prendi solo ciò che viene dopo "Commento:"
-                parts = line.split('Commento:', 1)
-                if len(parts) > 1 and parts[1].strip():
-                    commentary_lines.append(parts[1].strip())
-                continue
+Example output:
+"Il Nero muove con Nc6, sviluppando il cavallo verso il centro e preparando l'occupazione della casa d4. Questa mossa mette pressione sul centro bianco e apre la strada per l'arrocco corto."
+
+Now write the commentary for this position:"""
+        else:
+            # Prompt standard per Qwen/Xortron
+            prompt_lines = [
+                "Sei un Maestro di Scacchi. Parla come se spiegassi a uno studente.",
+                "",
+                "REGOLE:",
+                f'1. Usa SOLO la mossa "{pv_readable}"',
+                "2. Se Nero muove e valutazione è +, il Bianco vince (e viceversa).",
+                "3. NON ripetere. Spiega PERCHE' la mossa è buona.",
+                "",
+                "ISTRUZIONI:",
+                f'1. "Il {to_move} muove con valutazione {score}. {score_interp}"',
+                f"2. Spiega mossa {pv_readable}: Perché è buona? Cosa ottiene?",
+                f"3. {tone_guide} Cosa fare?",
+                "",
+                f"FASE {phase.upper()}:",
+                "- APERTURA: sviluppo pezzi minori, controllo centro.",
+                "- MEDIOGIOCO: combinazioni tattiche, minacce.",
+                "- FINALE: precisione, re attivo, pedoni.",
+                "",
+                'Esempio: "Il Bianco muove con +0.8. La mossa Nf3 sviluppa il cavallo contro la debolezza del centro nero. Ora il Bianco può puntare a occupare d5.",'
+            ]
             
-            if found_start:
-                # Fermati se trovi marker di fine
-                if any(marker in line for marker in ['FEN:', 'Valutazione:', '---']):
+            if mate_warning:
+                prompt_lines.extend(["", mate_warning])
+            
+            prompt_lines.extend([
+                "",
+                "ANALISI STOCKFISH:",
+                position_data.get('stockfish_analysis', 'N/A'),
+                "",
+                f"Dati: {to_move} muove, valutazione {score}, mossa {pv_readable}",
+                "",
+                "Scacchiera:",
+                board_visual,
+                "",
+                "COMMENTO (2-4 frasi, tono naturale):",
+            ])
+            
+            prompt_text = "\n".join(prompt_lines)
+        
+        return prompt_text
+    
+    def _clean_output(self, text: str) -> str:
+        if not text:
+            return ""
+        
+        text = text.strip().replace('===', '')
+        
+        # Rimuovi thinking di Nemotron
+        import re
+        
+        # Pattern 1: Rimuovi TUTTO fino a </think> (incluso)
+        # Nemotron mette il thinking prima del tag di chiusura
+        if '</think>' in text:
+            text = text.split('</think>')[-1]
+        
+        # Pattern 2: <think>...</think> (se presente)
+        text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
+        
+        # Pattern 3: <thinking>...</thinking>
+        text = re.sub(r'<thinking>.*?</thinking>', '', text, flags=re.DOTALL)
+        
+        # Rimuovi meta-commentary residuo (riferimenti al prompt)
+        skip_patterns = [
+            r'^\s*Nero to move.*$',  # Ripetizione dati posizione
+            r'^\s*We need.*$',        # Meta-commentary "We need to..."
+            r'^\s*Probably mention.*$',  # Pianificazione
+            r'^\s*Write only.*$',     # Istruzioni residue
+            r'^\s*Example output.*$', # Riferimento all'esempio
+            r'^\s*Now write.*$',      # Istruzione finale
+            r'^\s*You are an?\s+Italian.*$',  # Ripetizione role
+            r'^\s*Position:.*$',      # Ripetizione dati
+            r'^\s*Best move.*$',      # Ripetizione mossa
+            r'^\s*Analysis:.*$',      # Ripetizione analisi
+        ]
+        
+        lines = text.split('\n')
+        filtered_lines = []
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            # Salta se matcha pattern meta-commentary
+            skip = False
+            for pattern in skip_patterns:
+                if re.match(pattern, line, re.IGNORECASE):
+                    skip = True
                     break
-                if line.strip():
-                    commentary_lines.append(line.strip())
+            if skip:
+                continue
+            # Salta linee prompt residue
+            if any(line.lower().startswith(x) for x in ['we need', 'probably', 'write only', 'example', 'now write']):
+                continue
+            filtered_lines.append(line)
         
-        result = ' '.join(commentary_lines)
+        text = '\n'.join(filtered_lines).strip()
         
-        # Se non abbiamo trovato nulla, usa tutto l'output
-        if not result:
-            result = output.strip()
+        # Rimuovi linee generiche problematiche
+        clean_lines = []
+        for line in filtered_lines:
+            line = line.strip()
+            if not line:
+                continue
+            skip = ['nota:', 'ho ', 'io ', 'task:', 'regole:', 'spiego', 
+                   'successivamente', 'in seguito', 'dopo', 'poi']
+            if any(line.lower().startswith(x) for x in skip):
+                continue
+            clean_lines.append(line)
         
-        # Limita lunghezza
-        if len(result) > 500:
-            result = result[:497] + "..."
+        text = ' '.join(clean_lines).strip()
+        
+        # Dividi in frasi e rimuovi duplicati
+        sentences = re.split(r'(?<=[.!?])\s+', text)
+        sentences = [s.strip() for s in sentences if len(s.strip()) > 10]
+        
+        unique = []
+        seen = set()
+        for s in sentences:
+            key = s[:20].lower()
+            if key not in seen:
+                seen.add(key)
+                unique.append(s)
+        
+        result = ' '.join(unique[:3])
+        if result and result[-1] not in '.!?':
+            result += '.'
         
         return result
     
     def _fallback_commentary(self, position_data: Dict) -> str:
-        """Commento di fallback se LLM non disponibile."""
         score = position_data.get('score', '0.00')
-        pv = position_data.get('pv', '')
-        
-        try:
-            score_val = float(score)
-            if score_val > 1.0:
-                return f"Il Bianco ha una posizione migliore (+{score}). La linea principale suggerisce: {pv}"
-            elif score_val < -1.0:
-                return f"Il Nero ha una posizione migliore ({score}). La linea principale suggerisce: {pv}"
-            else:
-                return f"Posizione bilanciata ({score}). Entrambi i lati hanno possibilità."
-        except:
-            return f"Valutazione: {score}. Continuazione consigliata: {pv}"
+        to_move = "Bianco" if " w " in position_data.get('fen', '') else "Nero"
+        return f"Il {to_move} muove con valutazione {score}. Analisi della posizione in corso."
 
 
-def generate_llm_commentary(fen: str, stockfish_analysis: Dict, 
-                           model_path: Optional[str] = None) -> str:
+# Funzione di compatibilità per scid_ai_bridge.py
+def generate_llm_commentary(position_data: Dict, model_key: str = "auto", debug: bool = False) -> str:
     """
-    Funzione di convenienza per generare commenti LLM.
+    Genera commento LLM (funzione di compatibilità).
     
     Args:
-        fen: Posizione FEN
-        stockfish_analysis: Analisi da Stockfish
-        model_path: Percorso modello GGUF (opzionale)
+        position_data: Dizionario con dati della posizione
+        model_key: Chiave modello (qwen7b, xortron, auto)
+        debug: Se True, mostra output raw con thinking
         
     Returns:
-        Commento in linguaggio naturale
+        Stringa con il commento
     """
-    generator = LLMCommentaryGenerator(model_path=model_path)
-    
-    # Combina dati
-    position_data = {
-        'fen': fen,
-        **stockfish_analysis
-    }
-    
+    generator = LLMCommentaryGenerator(model_key=model_key, debug=debug)
     return generator.generate_commentary(position_data)
-
-
-if __name__ == "__main__":
-    # Test
-    test_data = {
-        'fen': 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
-        'score': '0.35',
-        'pv': 'e5 Nf3 Nc6 Bb5',
-        'is_mate': False
-    }
-    
-    generator = LLMCommentaryGenerator()
-    commentary = generator.generate_commentary(test_data)
-    
-    print("\n📝 Commento LLM:")
-    print(commentary)

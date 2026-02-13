@@ -258,6 +258,8 @@ $m add checkbutton -label ToolsAbsFilterGraph \
     -accelerator "Ctrl+Shift+J" -variable absfilterGraph -command tools::graphs::absfilter::Open
 $m add command -label ToolsOpReport \
     -accelerator "Ctrl+Shift+O" -command ::optable::makeReportWin
+$m add command -label ToolsLLMComment \
+    -accelerator "Ctrl+Shift+L" -command ::optable::analyzeWithLLM
 $m add command -label ToolsTracker \
     -accelerator "Ctrl+Shift+K" -command ::ptrack::make
 $m add command -label ToolsBookTuning -command ::book::tuning
